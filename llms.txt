@@ -1,0 +1,10 @@
+# The Tech Brief
+
+> A daily technology brief by One to Better: three stories on AI products, tools and AI at work, what shipped, trending GitHub repos, and a pulse of five pillars (AI, robotics, advanced manufacturing, biotechnology, energy) with semiconductors as the foundation. Every item links to its source. Curated and checked with AI; check the sources on anything important.
+
+## Latest issues
+- [Issue 49, Wednesday, December 2, 2026: Big AI, easier to own and to put to work](https://tech.onetobetter.com/brief/2026-12-02/)
+
+## More
+- [Library: every story, product, company and person covered](https://tech.onetobetter.com/)
+- [AI Tools Directory](https://tech.onetobetter.com/tools/)
