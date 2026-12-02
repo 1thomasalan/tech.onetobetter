@@ -77,13 +77,18 @@
     // also today
     function it(x, kind) {
       var img = x.img ? '<div class="tbd-ithumb"><img src="' + esc(x.img) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'is-missing\');this.remove()" /></div>' : "";
-      return '<li class="tbd-it' + (img ? "" : " is-nt") + '">' + img + "<div><b>" + esc(x.t) + "</b><span>" + nobr(x.d) + "</span>" +
-        (x.s || x.repeat ? '<span class="tbd-stars">' + esc(x.s || "") + (x.repeat ? ' <em class="tbd-rep">' + esc(x.repeat) + "</em>" : "") + "</span>" : "") + chip(x.src) + "</div></li>";
+      // AI at work plays (Alan approved 2026-12-02): an item with a "play" gets a "Try it" button that opens the play drawer.
+      // "Try it" wording is allowed ONLY here, never on products, releases or On the radar.
+      var pl = kind === "biz" && x.play, src = chip(x.src);
+      if (pl && print) src += '<span class="tbd-tryon">Try it online</span>';
+      else if (pl) src = '<div class="pl-tryrow">' + src + '<button type="button" class="pl-trybtn" data-play-open="' + esc(x.id) + '" aria-haspopup="dialog">Try it \u2192<span class="tbd-vh">: ' + esc(x.t) + "</span></button></div>";
+      return '<li class="tbd-it' + (img ? "" : " is-nt") + (pl && !print ? " is-play" : "") + '"' + (pl && !print ? ' data-play="' + esc(x.id) + '"' : "") + ">" + img + "<div><b>" + esc(x.t) + "</b><span>" + nobr(x.d) + "</span>" +
+        (x.s || x.repeat ? '<span class="tbd-stars">' + esc(x.s || "") + (x.repeat ? ' <em class="tbd-rep">' + esc(x.repeat) + "</em>" : "") + "</span>" : "") + src + "</div></li>";
     }
     h += '<div class="tbd-sec"><h2 class="tbd-kick">Also today</h2><span class="tbd-rule"></span><span class="tbd-note">One line each, a source on every line</span></div><div class="tbd-tiles">' +
       '<section class="tbd-tile" style="--i:0"><h3 class="tbd-kick">Shipped</h3><ul>' + D.shipped.map(function (x) { return it(x); }).join("") + "</ul></section>" +
       '<section class="tbd-tile" style="--i:1"><h3 class="tbd-kick">Trending repos</h3><ul>' + D.repos.map(function (x) { return it(x); }).join("") + "</ul></section>" +
-      '<section class="tbd-tile" style="--i:2"><h3 class="tbd-kick">AI at work</h3><ul>' + D.business.map(function (x) { return it(x); }).join("") +
+      '<section class="tbd-tile" style="--i:2"><h3 class="tbd-kick">AI at work</h3><ul>' + D.business.map(function (x) { return it(x, "biz"); }).join("") +
       (D.business_note ? '<li class="tbd-it is-nt is-aside"><div><span>' + esc(D.business_note) + "</span></div></li>" : "") + "</ul></section></div>";
     // pillar pulse
     var P = D.pulse, byK = {};
@@ -105,7 +110,7 @@
       '<p class="tbd-legend">' + esc(P.legend) + "</p></div>";
     // one percent + connections
     h += '<section class="tbd-one" aria-label="One percent better"><p class="tbd-kick">One percent <br>better</p><div><p class="t">' + esc(D.one.t) + '</p><p class="x">' + esc(D.one.x) + "</p></div>" +
-      '<div class="tbd-conn"><span>' + (print ? "Online: tap <b>Connections</b><br>" : "") + esc(counts) + "</span>" + (print ? "" : '<button type="button" class="tbd-pill is-dark" data-tbd="graph" aria-haspopup="dialog"><i aria-hidden="true"></i>Connections</button>') + "</div></section>";
+      '<div class="tbd-conn"><span>' + (print ? "Online: tap <b>Connections</b>" + (D.business.some(function (x) { return x.play; }) ? " \u00b7 <b>Try it</b> on AI at work" : "") + "<br>" : "") + esc(counts) + "</span>" + (print ? "" : '<button type="button" class="tbd-pill is-dark" data-tbd="graph" aria-haspopup="dialog"><i aria-hidden="true"></i>Connections</button>') + "</div></section>";
     h += '<footer class="tbd-foot"><p><b>Sources</b> ' + (D.footer_sources || []).map(esc).join(" \u00b7 ") + '. Company figures are as each company reports. <b>\u2197 = source link.</b></p>' +
       '<p class="tbd-disc">Curated and checked with AI. AI can make mistakes, so check the sources on anything important.</p><p class="tbd-otb">A One to Better project' + (print ? " \u00b7 tech.onetobetter.com" : "") + "</p></footer>";
     root.innerHTML = h;
@@ -177,6 +182,8 @@
     api.root.addEventListener("click", function (ev) {
       var t = ev.target;
       if (t.closest("a")) return;
+      var pl = t.closest("[data-play-open], [data-play]");
+      if (pl) { openPlay(api, pl.getAttribute("data-play-open") || pl.getAttribute("data-play")); return; }
       var g = t.closest('[data-tbd="graph"]');
       if (g) { openGraph(api); return; }
       var o = t.closest("[data-open]");
@@ -191,6 +198,10 @@
     if (/[?&]tbd=graph/.test(location.search) || location.hash === "#connections") setTimeout(function () { openGraph(api); }, 300);
     var m = /[?&]tbd=story-([a-z0-9-]+)/.exec(location.search);
     if (m) setTimeout(function () { openStory(api, m[1]); }, 300);
+    // play deep links: ?tbd=play-<id> or #play-<id>
+    var mp = /[?&]tbd=play-([a-z0-9-]+)/.exec(location.search) || /^#play-([a-z0-9-]+)$/.exec(location.hash);
+    if (mp) setTimeout(function () { openPlay(api, mp[1]); }, 300);
+    addEventListener("hashchange", function () { var h = /^#play-([a-z0-9-]+)$/.exec(location.hash); if (h) openPlay(api, h[1]); });
   }
   function trap(ev) {
     var box = drawer && drawer.classList.contains("is-on") ? drawer : layer && layer.classList.contains("is-on") ? layer : null;
@@ -209,15 +220,9 @@
     var C = D.connections || {}, cos = (C.companies || []).filter(function (c) { return c.to.indexOf(id) >= 0; });
     var cn = {}; (C.countries || []).forEach(function (c) { cn[c.id] = c.name; });
     var ctry = []; cos.forEach(function (c) { if (c.c && ctry.indexOf(cn[c.c]) < 0) ctry.push(cn[c.c]); });
-    lastFocus = document.activeElement;
-    if (!drawer) {
-      drawer = document.createElement("div");
-      drawer.className = "tbd-dwrap";
-      drawer.innerHTML = '<div class="tbd-scrim" data-close></div><div class="tbd-drawer" role="dialog" aria-modal="true" aria-labelledby="tbd-dh"><div class="tbd-grab" aria-hidden="true"></div><button type="button" class="tbd-x" data-close aria-label="Close">\u2715</button><div class="tbd-dbody"></div></div>';
-      document.body.appendChild(drawer);
-      drawer.addEventListener("click", function (ev) { if (ev.target.closest("[data-close]")) closeStory(); });
-      dragToClose(drawer.querySelector(".tbd-drawer"));
-    }
+    if (!(drawer && drawer.classList.contains("is-on"))) lastFocus = document.activeElement;
+    ensureDrawer(api);
+    drawer.classList.remove("pl-wrap"); drawer._play = null;
     var n = D.stories.indexOf(s) + 1;
     drawer.querySelector(".tbd-dbody").innerHTML =
       '<p class="tbd-kick">0' + n + " \u00b7 " + esc(s.tag) + " \u00b7 " + esc(s.co) + '</p><h2 id="tbd-dh">' + nobr(s.head) + "</h2><div>" + chips(s.sources) + "</div>" +
@@ -234,9 +239,109 @@
     var d = drawer.querySelector(".tbd-drawer"); d.style.transform = ""; d.scrollTop = 0;
     requestAnimationFrame(function () { drawer.classList.add("is-shown"); drawer.querySelector(".tbd-x").focus(); });
   }
+  function ensureDrawer(api) {
+    if (drawer) return;
+    drawer = document.createElement("div");
+    drawer.className = "tbd-dwrap";
+    drawer.innerHTML = '<div class="tbd-scrim" data-close></div><div class="tbd-drawer" role="dialog" aria-modal="true" aria-labelledby="tbd-dh"><div class="tbd-grab" aria-hidden="true"></div><button type="button" class="tbd-x" data-close aria-label="Close">\u2715</button><div class="tbd-dbody"></div></div>';
+    document.body.appendChild(drawer);
+    drawer.addEventListener("click", function (ev) {
+      if (ev.target.closest("[data-close]")) return closeStory();
+      var c = ev.target.closest("[data-copy]"); if (c) return copyPrompt(c);
+      var g = ev.target.closest("[data-play-go]"); if (g) return openPlay(drawer._api, g.getAttribute("data-play-go"));
+    });
+    dragToClose(drawer.querySelector(".tbd-drawer"));
+  }
+
+  // ---------------------------------------------------------------- AI at work play drawer (Alan approved 2026-12-02)
+  // Structure borrowed from aibusinessplays.com "plays"; every word is ours. Data: dash.business[i].play (schema in RUNBOOK.md).
+  function mdy(iso) { var d = new Date(iso + "T12:00:00Z"); return isNaN(d) ? esc(iso) : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); }
+  function brk(t) { return esc(t).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>"); }
+  function plBars(b) {
+    if (!b || !b.rows) return "";
+    return '<div class="pl-bars">' + b.rows.map(function (r) {
+      return '<div class="pl-bar' + (r.hot ? " is-hot" : "") + '"><span>' + esc(r.l) + '</span><div class="pl-track" aria-hidden="true"><i style="--w:' + Math.max(2, Math.round(r.v / (b.max || 1) * 100)) + '%"></i></div><b>' + esc(r.t) + "</b></div>";
+    }).join("") + '<p class="pl-vl">' + esc(b.label) + "</p></div>";
+  }
+  function plHow(h) {
+    if (!h) return "";
+    if (h.type === "stages") {
+      return '<ol class="pl-stages">' + h.steps.map(function (s, i) {
+        return '<li><span class="pl-sn">Stage ' + (i + 1) + "</span><b>" + esc(s.t) + "</b><span>" + nobr(s.x) + "</span></li>";
+      }).join("") + "</ol>" + (h.span ? '<div class="pl-span"><i aria-hidden="true"></i><span>' + esc(h.span) + "</span></div>" : "");
+    }
+    return '<ol class="pl-flow" style="--n:' + h.steps.length + '">' + h.steps.map(function (s, i) {
+      return '<li class="' + (i === h.steps.length - 1 ? "is-end" : "") + '"><i aria-hidden="true">' + (i + 1) + "</i><span>" + esc(s) + "</span></li>";
+    }).join("") + "</ol>";
+  }
+  function playHtml(D, x) {
+    var p = x.play, R = p.result || {}, W = p.who || {};
+    var others = D.business.filter(function (y) { return y.id !== x.id && y.play; });
+    var h = '<p class="tbd-kick">AI at work \u00b7 <span class="tbd-nw">' + esc(p.cat) + '</span></p><h2 id="tbd-dh">' + nobr(p.head || x.t) + "</h2>" +
+      (p.tool ? '<div class="pl-chips"><span class="pl-tool"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 4.2 4.4.3-3.4 2.8 1.1 4.3L8 10.7l-3.7 2.4 1.1-4.3L2 6l4.4-.3z"/></svg>' + esc(p.tool) + "</span></div>" : "");
+    h += '<h3 class="tbd-dsec">The result</h3><div class="pl-res"><div class="pl-flags">' + (R.flags || []).map(function (f, i) { return '<span class="pl-flag' + (i ? " is-g" : "") + '">' + esc(f) + "</span>"; }).join("") + "</div>" +
+      '<b class="pl-n">' + esc(R.n) + '</b><span class="pl-l">' + nobr(R.l) + "</span>" +
+      (R.stats ? '<div class="pl-stats">' + R.stats.map(function (s) { return "<div><b>" + esc(s.n) + "</b><span>" + esc(s.l) + "</span></div>"; }).join("") + "</div>" : "") +
+      "</div><p>" + nobr(R.said) + "</p>" + plBars(R.bars);
+    var av = W.img ? '<img src="' + esc(W.img) + '" alt="' + esc(W.name) + '" loading="lazy" onerror="this.parentNode.innerHTML=\'<span>' + esc(W.initials || "") + '</span>\'">' : "<span>" + esc(W.initials) + "</span>";
+    h += '<h3 class="tbd-dsec">Who did it</h3><div class="pl-who"><div class="pl-av">' + av + '</div><div><b>' + esc(W.name) + '</b><span class="o">' + esc(W.org) + '</span><span class="r">' + nobr(W.role) + "</span>" +
+      (W.url ? '<a href="' + esc(W.url) + '" target="_blank" rel="noopener">\u2197 ' + esc(W.url_label || host(W.url)) + (W.date ? ' <span class="tbd-nw">\u00b7 ' + mdy(W.date) + "</span>" : "") + "</a>" : "") + "</div></div>" +
+      (W.img && W.img_src ? '<p class="tbd-cred">Picture: ' + esc(W.img_src.label) + " " + chip(W.img_src) + "</p>" : "");
+    h += '<h3 class="tbd-dsec">How they did it</h3>' + plHow(p.how) + (p.how && p.how.note ? '<p class="pl-note">' + nobr(p.how.note) + "</p>" : "");
+    h += '<h3 class="tbd-dsec">Try it yourself</h3><ol class="pl-try">' + (p.try || []).map(function (t, i) { return '<li><i aria-hidden="true">' + (i + 1) + "</i><span>" + nobr(t) + "</span></li>"; }).join("") + '</ol><p class="pl-lab">' + esc(p.try_label) + "</p>";
+    h += '<h3 class="tbd-dsec" id="pl-prompt-h">Starter prompt</h3><div class="pl-prompt"><div class="pl-ph"><span>Paste into any AI chat</span><button type="button" class="pl-copy" data-copy>Copy<span class="tbd-vh"> the starter prompt</span></button></div><pre>' + brk(p.prompt) + '</pre></div>' +
+      '<p class="pl-cmsg" role="status" aria-live="polite"></p><p class="pl-lab">' + brk(p.prompt_label) + "</p>";
+    if (p.routine && p.routine.length) h += '<h3 class="tbd-dsec">Make it a routine</h3><ol class="pl-rt">' + p.routine.map(function (r, i) { return '<li><span class="pl-rk">' + (i + 1) + " of " + p.routine.length + "</span><b>" + esc(r.t) + "</b><span>" + nobr(r.x) + "</span></li>"; }).join("") + "</ol>";
+    if (p.watch) h += '<div class="pl-watch"><h3>Watch out</h3><ul>' + p.watch.items.map(function (w) { return "<li>" + nobr(w) + "</li>"; }).join("") + "</ul>" + (p.watch.safer ? '<p><b>Safer version </b>' + nobr(p.watch.safer) + "</p>" : "") + "</div>";
+    h += '<h3 class="tbd-dsec">Sources</h3><div class="tbd-slist pl-src">' + (p.sources || []).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener"><em class="' + (s.kind === "Primary" ? "is-p" : "") + '">' + esc(s.kind) + "</em>\u2197 " + esc(s.label) + " <span>" + esc(s.note) + " \u00b7 " + esc(host(s.url)) + "</span></a>";
+    }).join("") + '</div><p class="pl-chk">' + esc(p.checked || "") + " Figures are as each person reports them. Steps and prompt are One to Better\u2019s.</p>";
+    if (others.length) h += '<button type="button" class="pl-next" data-play-go="' + esc(others[0].id) + '"><span>Next in AI at work</span><b>' + esc(others[0].t) + " \u2192</b></button>";
+    return h;
+  }
+  function openPlay(api, id) {
+    var D = api.D, x = (D.business || []).filter(function (y) { return y.id === id && y.play; })[0];
+    if (!x) return;
+    if (layer && layer.classList.contains("is-on")) closeGraph(true);
+    if (!(drawer && drawer.classList.contains("is-on"))) lastFocus = document.activeElement;
+    ensureDrawer(api);
+    drawer._api = api; drawer._play = x;
+    drawer.classList.add("pl-wrap");
+    drawer.querySelector(".tbd-dbody").innerHTML = playHtml(D, x);
+    [].forEach.call(document.querySelectorAll(".tbd-card.is-sel"), function (c) { c.classList.remove("is-sel"); });
+    [].forEach.call(api.root.querySelectorAll(".tbd-it[data-play]"), function (e) { e.classList.toggle("is-sel", e.getAttribute("data-play") === id); });
+    drawer.classList.add("is-on"); lockScroll(true);
+    var d = drawer.querySelector(".tbd-drawer"); d.style.transform = ""; d.scrollTop = 0;
+    requestAnimationFrame(function () { drawer.classList.add("is-shown"); drawer.querySelector(".tbd-x").focus({ preventScroll: true }); });
+  }
+  function copyPrompt(btn) {
+    var x = drawer && drawer._play; if (!x) return;
+    var t = x.play.prompt, msg = drawer.querySelector(".pl-cmsg");
+    function label(txt, ok) {
+      btn.firstChild.nodeValue = txt; btn.classList.toggle("is-done", !!ok);
+      clearTimeout(btn._t); btn._t = setTimeout(function () { btn.firstChild.nodeValue = "Copy"; btn.classList.remove("is-done"); }, 2400);
+    }
+    function done() { label("Copied \u2713", true); if (msg) msg.textContent = "Prompt copied. Paste it into any AI chat."; }
+    function fail() {
+      // last resort: select the prompt so the reader can copy it by hand
+      var pre = drawer.querySelector(".pl-prompt pre"), r = document.createRange(); r.selectNodeContents(pre);
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      label("Selected", false);
+      if (msg) msg.textContent = "Your browser blocked copying. The prompt is selected: press Ctrl+C (\u2318C on a Mac) or use Copy from your phone\u2019s menu.";
+    }
+    function legacy() {
+      var a = document.createElement("textarea"), ok = false; a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.top = "0"; a.style.opacity = "0";
+      drawer.appendChild(a); a.select();
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      a.remove(); btn.focus({ preventScroll: true }); ok ? done() : fail();
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, legacy); else legacy();
+  }
   function closeStory() {
     if (!drawer) return;
     drawer.classList.remove("is-shown");
+    [].forEach.call(document.querySelectorAll(".tbd-it.is-sel"), function (e) { e.classList.remove("is-sel"); });
+    if (/^#play-/.test(location.hash) && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     setTimeout(function () { drawer.classList.remove("is-on"); if (!(layer && layer.classList.contains("is-on"))) lockScroll(false); }, REDUCED ? 0 : 260);
     [].forEach.call(document.querySelectorAll(".tbd-card.is-sel"), function (c) { c.classList.remove("is-sel"); });
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -448,6 +553,6 @@
       new MutationObserver(function () { var s = document.getElementById("today"); if (s && s.firstChild !== host0) s.insertBefore(host0, s.firstChild); }).observe(host0.parentNode, { childList: true });
     }
   }
-  window.TBDash = { render: render, layoutGraph: function () { if (layer) layoutGraph(layer._api); }, graph: function () { return layer && layer._graph; }, openGraph: function () { if (window.TBDash.api) openGraph(window.TBDash.api); }, openStory: function (id) { if (window.TBDash.api) openStory(window.TBDash.api, id); }, close: function () { closeStory(); closeGraph(); } };
+  window.TBDash = { render: render, layoutGraph: function () { if (layer) layoutGraph(layer._api); }, graph: function () { return layer && layer._graph; }, openGraph: function () { if (window.TBDash.api) openGraph(window.TBDash.api); }, openStory: function (id) { if (window.TBDash.api) openStory(window.TBDash.api, id); }, openPlay: function (id) { if (window.TBDash.api) openPlay(window.TBDash.api, id); }, close: function () { closeStory(); closeGraph(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();

@@ -472,3 +472,148 @@ html.tbd-home #tbd-root { margin: 6px 0 34px }
 .tbd--print .tbd-foot p:first-child { grid-column: 1 / -1 }
 .tbd--print .tbd-disc { margin: 0 !important }
 .tbd--print .tbd-otb { margin: 0 !important; text-align: right; white-space: nowrap }
+
+/* ---------- AI at work play drawer (Alan approved 2026-12-02). Reuses .tbd-dwrap / .tbd-drawer / .tbd-dbody / .tbd-dsec; .pl-wrap is set on the shell while a play is open. ---------- */
+.tbd-dwrap.pl-wrap .tbd-drawer { width: min(540px, 92vw) }
+
+/* AI at work tile: the whole line opens the play; "Try it" is the real button (keyboard + screen readers) */
+.tbd-it.is-play { cursor: pointer; transition: background .2s, box-shadow .2s }
+.tbd-it.is-play:hover, .tbd-it.is-play.is-sel { background: var(--tint); box-shadow: -8px 0 0 var(--tint), 8px 0 0 var(--tint) }
+.pl-tryrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 6px }
+.tbd-it .pl-tryrow .tbd-src { margin-top: 0 }
+.pl-trybtn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 700 13px/1 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; cursor: pointer; transition: background .2s, color .2s; position: relative }
+.pl-trybtn::after { content: ""; position: absolute; inset: -4px -2px }
+.tbd-it.is-play:hover .pl-trybtn, .tbd-it.is-play.is-sel .pl-trybtn, .pl-trybtn:focus-visible { background: var(--ink); color: var(--card) }
+.tbd--print .tbd-tryon { display: inline-block; margin-left: 5px; font-size: 6.8px; font-weight: 700; letter-spacing: .04em; color: var(--g2); vertical-align: middle }
+
+/* header */
+.pl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px }
+.pl-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 15px; background: var(--tint); font-size: 13.5px; font-weight: 700; color: var(--g1) }
+.pl-tool svg { width: 13px; height: 13px; fill: var(--red) }
+
+/* the result */
+.pl-res { background: var(--tint); border-radius: 10px; padding: 16px 18px 16px; margin: 0 0 12px }
+.pl-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px }
+.pl-flag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; border: 1px solid var(--red); color: var(--red); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--card) }
+.pl-flag.is-g { border-color: var(--g3); color: var(--g1) }
+.pl-n { display: block; font-size: 64px; font-weight: 700; letter-spacing: -.045em; line-height: .95; color: var(--ink) }
+.pl-l { display: block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--g2); margin-top: 8px; line-height: 1.35 }
+.pl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px }
+.pl-stats div { border-left: 3px solid var(--line); padding-left: 9px }
+.pl-stats div:first-child { border-color: var(--red) }
+.pl-stats b { display: block; font-size: 21px; letter-spacing: -.02em; line-height: 1.05; white-space: nowrap }
+.pl-stats span { display: block; font-size: 12.5px; color: var(--g2); line-height: 1.3; margin-top: 3px }
+.pl-bars { display: grid; gap: 8px; margin: 12px 0 4px }
+.pl-bar { display: grid; grid-template-columns: minmax(0, 11.5em) 1fr 4.2em; gap: 10px; align-items: center; font-size: 14px; color: var(--g1) }
+.pl-bar b { text-align: right; font-size: 15px; color: var(--ink); white-space: nowrap }
+.pl-track { height: 14px; background: var(--track); border-radius: 2px; overflow: hidden }
+.pl-track i { display: block; height: 100%; width: var(--w); background: var(--ink) }
+.pl-bar.is-hot .pl-track i { background: var(--hot) }
+.pl-bar.is-hot b { color: var(--red) }
+.pl-vl { font-size: 13px !important; color: var(--g2) !important; font-style: italic; margin: 4px 0 0 !important }
+
+/* who did it */
+.pl-who { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px }
+.pl-av { width: 64px; height: 64px; border-radius: 32px; overflow: hidden; background: var(--ink); display: flex; align-items: center; justify-content: center }
+.pl-av img { width: 100%; height: 100%; object-fit: cover; display: block }
+.pl-av span { color: var(--card); font-size: 21px; font-weight: 700; letter-spacing: .02em }
+.pl-who b { display: block; font-size: 18px; line-height: 1.2 }
+.pl-who .o { display: block; font-size: 14.5px; font-weight: 700; color: var(--g1); margin-top: 2px }
+.pl-who .r { display: block; font-size: 14px; color: var(--g2); line-height: 1.4; margin-top: 2px }
+.pl-who a { display: inline-block; line-height: 1.35; padding: 8px 0 4px; align-items: center; margin-top: 0; font-size: 14px; font-weight: 700; color: var(--red); text-decoration: none }
+.pl-who a:hover { text-decoration: underline; text-underline-offset: 2px }
+.pl-wrap .tbd-cred { font-size: 12px; color: var(--g2); margin: 6px 0 0 }
+
+/* how they did it: flow */
+.pl-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 0; position: relative }
+.pl-flow::before { content: ""; position: absolute; left: 10%; right: 10%; top: 15px; height: 2px; background: var(--line) }
+.pl-flow li { position: relative; text-align: center; padding: 0 4px }
+.pl-flow i { position: relative; display: inline-flex; width: 32px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--card); font-style: normal; font-weight: 700; font-size: 14px; align-items: center; justify-content: center }
+.pl-flow li.is-end i { background: var(--red); border-color: var(--red); color: #fff }
+.pl-flow span { display: block; font-size: 13px; line-height: 1.3; color: var(--g1); margin-top: 7px }
+.pl-flow li.is-end span { color: var(--red); font-weight: 700 }
+/* how they did it: stages */
+.pl-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.pl-stages li { border-top: 4px solid var(--g3); padding: 9px 8px 0 0 }
+.pl-stages li:nth-child(2) { border-color: var(--g1) }
+.pl-stages li:nth-child(3) { border-color: var(--red) }
+.pl-sn { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--g2) }
+.pl-stages b { display: block; font-size: 15.5px; line-height: 1.2; margin-top: 3px }
+.pl-stages li > span:last-child { display: block; font-size: 13px; color: var(--g2); line-height: 1.35; margin-top: 4px }
+.pl-span { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--g2); font-weight: 700 }
+.pl-span i { flex: 1; height: 8px; border: 1.5px solid var(--g3); border-top: 0; border-radius: 0 0 4px 4px; transform: translateY(-3px) }
+.pl-span span { white-space: nowrap }
+.pl-note { font-size: 15px !important; margin-top: 12px !important }
+
+/* try it yourself */
+.pl-try { list-style: none; margin: 0; padding: 0; position: relative }
+.pl-try::before { content: ""; position: absolute; left: 15px; top: 18px; bottom: 18px; width: 2px; background: var(--line) }
+.pl-try li { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; padding: 6px 0 }
+.pl-try i { display: inline-flex; width: 32px; height: 32px; border-radius: 16px; background: var(--ink); color: var(--card); font-style: normal; font-weight: 700; font-size: 14px; align-items: center; justify-content: center }
+.pl-try span { font-size: 15.5px; line-height: 1.45; color: var(--ink); padding-top: 5px }
+.pl-lab { font-size: 13px !important; color: var(--g2) !important; font-style: italic; margin: 6px 0 0 !important }
+.pl-lab mark { background: none; color: var(--red); font-style: normal; font-weight: 700 }
+
+/* starter prompt */
+.pl-prompt { background: #121212; color: #f1f1f1; border-radius: 10px; overflow: hidden }
+html[data-theme="dark"] .pl-prompt { background: #000; border: 1px solid #343437 }
+.pl-ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 10px 16px; border-bottom: 1px solid #2e2e31 }
+.pl-ph span { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #a9a9a9; line-height: 1.3 }
+.pl-copy { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: #fff; color: #121212; font: 700 15px/1 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; cursor: pointer; transition: background .2s, color .2s }
+.pl-copy:hover { background: #e9e9e9 }
+.pl-copy.is-done { background: #c81018; color: #fff }
+.pl-copy:focus-visible { outline: 2px solid #ff8a8f; outline-offset: 2px }
+.pl-cmsg { font-size: 13px !important; color: var(--g2) !important; margin: 6px 0 0 !important; min-height: 0 }
+.pl-cmsg:empty { display: none }
+.pl-prompt pre { margin: 0; padding: 14px 16px 16px; white-space: pre-wrap; overflow-wrap: anywhere; font: 14.5px/1.55 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; color: #f1f1f1 }
+.pl-prompt mark { background: rgba(255,106,112,.16); color: #ff8a8f; border-radius: 3px; padding: 0 2px; font-weight: 700 }
+
+/* make it a routine */
+.pl-rt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.pl-rt li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 13px; position: relative }
+.pl-rt li:not(:last-child)::after { content: "\2192"; position: absolute; right: -9px; top: 12px; width: 12px; text-align: center; font-size: 13px; color: var(--g3); background: var(--card) }
+.pl-rk { display: block; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--red) }
+.pl-rt b { display: block; font-size: 15px; line-height: 1.25; margin-top: 4px }
+.pl-rt li > span:last-child { display: block; font-size: 13px; color: var(--g2); line-height: 1.4; margin-top: 5px }
+
+/* watch out */
+.pl-watch { margin-top: 22px; background: #fbf1f1; border-left: 4px solid var(--red); border-radius: 0 10px 10px 0; padding: 14px 16px 12px }
+html[data-theme="dark"] .pl-watch { background: #241718 }
+.pl-watch h3 { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin: 0 0 8px }
+.pl-watch ul { margin: 0; padding: 0 0 0 18px }
+.pl-watch li { font-size: 15px; line-height: 1.45; color: var(--g1); margin: 0 0 6px }
+.pl-watch p { font-size: 15px !important; color: var(--ink) !important; margin: 8px 0 0 !important; border-top: 1px solid #ecd3d4; padding-top: 9px }
+html[data-theme="dark"] .pl-watch p { border-color: #4a2d2f }
+
+/* sources */
+.pl-src a { padding: 6px 0 }
+.pl-src em { display: inline-block; align-self: flex-start; font-style: normal; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--g2); border: 1px solid var(--line); border-radius: 9px; padding: 1px 7px; margin-bottom: 3px }
+.pl-src em.is-p { color: var(--ink); border-color: var(--ink) }
+.pl-src a span { word-break: normal !important }
+.pl-chk { font-size: 13px !important; color: var(--g2) !important; margin-top: 10px !important }
+.pl-next { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; margin-top: 18px; padding: 13px 16px; min-height: 56px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; font-family: inherit }
+.pl-next span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--g2) }
+.pl-next b { font-size: 15.5px; line-height: 1.3 }
+.pl-next:hover { background: var(--ink); color: var(--card) }
+.pl-next:hover span { color: #cfcfcf }
+
+@media (max-width: 600px) {
+  .tbd-dwrap.pl-wrap .tbd-drawer { width: auto }
+  .pl-n { font-size: 56px }
+  .pl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px }
+  .pl-bar { grid-template-columns: minmax(0, 9.5em) 1fr 3.6em; font-size: 13.5px; gap: 8px }
+  .pl-flow { grid-template-columns: 1fr; gap: 0 }
+  .pl-flow::before { left: 15px; right: auto; top: 16px; bottom: 16px; width: 2px; height: auto }
+  .pl-flow li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: center; text-align: left; padding: 4px 0 }
+  .pl-flow span { margin-top: 0; font-size: 15px }
+  .pl-stages { grid-template-columns: 1fr; gap: 10px }
+  .pl-stages li { border-top: 0; border-left: 4px solid var(--g3); padding: 2px 0 2px 12px }
+  .pl-span i { display: none }
+  .pl-span { margin-top: 8px; font-weight: 400 }
+  .pl-rt { grid-template-columns: 1fr }
+  .pl-rt li:not(:last-child)::after { content: "\2193"; right: auto; left: 16px; top: auto; bottom: -11px; width: 14px }
+  .pl-ph span { font-size: 11px }
+  .pl-prompt pre { font-size: 15px }
+  .pl-try span { font-size: 16px }
+}
+.pl-prompt mark { -webkit-box-decoration-break: clone; box-decoration-break: clone }
