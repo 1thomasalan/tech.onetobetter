@@ -3,6 +3,7 @@
 > A daily technology brief by One to Better: three stories on AI products, tools and AI at work, what shipped, trending GitHub repos, and a pulse of five pillars (AI, robotics, advanced manufacturing, biotechnology, energy) with semiconductors as the foundation. Every item links to its source. Curated and checked with AI; check the sources on anything important.
 
 ## Latest issues
+- [Issue 52, Saturday, December 5, 2026: Open Qwen4; billions flow to AI plumbing](https://tech.onetobetter.com/brief/2026-12-05/)
 - [Issue 51, Friday, December 4, 2026: Salesforce gives agents an ID; Arcus follows rules](https://tech.onetobetter.com/brief/2026-12-04/)
 - [Issue 50, Thursday, December 3, 2026: Claude moves in-house; dots reach Plus](https://tech.onetobetter.com/brief/2026-12-03/)
 - [Issue 49, Wednesday, December 2, 2026: Big AI, easier to own and to put to work](https://tech.onetobetter.com/brief/2026-12-02/)
