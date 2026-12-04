@@ -58,7 +58,7 @@
       h += '<div class="tbd-bar0"><span class="tbd-ed">Issue ' + esc(M.issue_no) + " \u00b7 " + esc(md(M.date)) + (opts.permalink ? ' \u00b7 <a href="' + esc(opts.permalink) + '">Permalink</a>' : "") + "</span>" +
         '<button type="button" class="tbd-pill" data-tbd="graph" aria-haspopup="dialog"><i aria-hidden="true"></i>Connections</button></div>';
     }
-    h += '<header class="tbd-mast"><h1 class="tbd-wm">The Tech <i>Brief</i></h1>' +
+    h += '<header class="tbd-mast"><h1 class="tbd-wm"><a href="' + esc(opts.home || "./") + '">The Tech <i>Brief</i></a></h1>' +
       '<div class="tbd-dl"><span class="l"><span class="tbd-full">A One to Better project \u00b7 Issue No. ' + esc(M.issue_no) + '</span><span class="tbd-short">' + esc(String(M.date_label || "").replace(/^(\w{3})\w*, (\w{3})\w* (\d+), (\d{4})$/, "$1, $2 $3, $4")) + '</span></span><span class="c">' + esc(M.date_label) + '</span><span class="r"><span class="tbd-asof">As of ' + esc(M.date) + "</span></span></div></header>";
     h += '<div class="tbd-title"><h2 class="tbd-h1">' + esc(D.title) + '</h2><span class="tbd-meta">' + esc(D.edition || "Dashboard edition") + " \u00b7 " + D.stories.length + " stories \u00b7 " + esc(D.read || "60-second read") + "</span></div>";
     h += '<section class="tbd-bl" aria-label="Bottom line"><p class="tbd-kick">Bottom <br>line</p><div><p>' + D.bottom_line.html + ' <span class="tbd-chs">' + chips(D.bottom_line.sources) + "</span></p></div></section>";

@@ -1321,6 +1321,18 @@
       }
     </style>
     <link rel="stylesheet" href="otb-next.css" />
+<style id="hdr-2026-12-04">
+/* Header 2026-12-04 (Alan approved): One to Better header removed; site controls live at the right of the sticky nav row */
+.page > .nav.x-nav { margin-top: 0; }
+.x-nav__top { align-items: center; overflow: visible; }
+.x-nav__tools { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.x-nav__tools .x-theme { width: 36px; height: 36px; }
+.x-nav__tools .x-theme::before { inset: -4px; }            /* 44px hit area around the 36px ring */
+.x-nav__tools .x-theme.x-paperbtn { width: auto; height: 36px; margin-left: 0; padding: 0 12px; }
+.x-nav__tools .x-theme.x-paperbtn::before { inset: -4px -2px; }
+.tbd-wm a { color: inherit; text-decoration: none; }
+.tbd-wm a:focus-visible { outline: 2px solid var(--x-red); outline-offset: 4px; }
+</style>
   <link rel="stylesheet" href="otb-dash.css" />
 <link rel="canonical" href="https://tech.onetobetter.com/" />
 <style>.x-nav__x{flex:none;display:inline-flex;align-items:center;min-height:var(--tap);font:700 13px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--x-g1);text-decoration:none}.x-nav__x:hover{color:var(--x-red)}</style>
@@ -1341,18 +1353,10 @@
 </head>
   <body>
     <div class="page" id="top">
-      <div class="x-mast">
-        <a class="otb-lockup" href="#top" aria-label="One to Better Technology">
+      <template id="otb-lockup-tpl"><a class="otb-lockup" href="#top" aria-label="One to Better Technology">
           <span class="x-wm" aria-hidden="true"><img class="x-logo-l" src="otb-logo-160.png" alt="" width="160" height="160" /><img class="x-logo-d" src="otb-logo-dark.png" alt="" width="160" height="160" /><span>NE TO BETTER</span></span>
           <span class="otb-lockup__sub" aria-hidden="true"><span class="otb-lockup__rule"></span><span class="otb-section">Technology</span></span>
-        </a>
-        <button type="button" class="x-theme x-paperbtn" id="paperToggle" aria-pressed="false" title="Paper view"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z" /><path d="M17 9h3v9a2 2 0 0 1-4 0M7 9h7M7 12.5h7M7 16h4" stroke-linecap="round" /></g></svg><span>Paper</span></button>
-        <button type="button" class="x-theme" id="x-theme" aria-label="Switch to dark mode" aria-pressed="false">
-          <svg class="x-theme__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
-          <svg class="x-theme__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></g></svg>
-        </button>
-      </div>
-      <p class="x-disclaim">Curated and checked with AI. AI can make mistakes, so check the sources on anything important.</p>
+        </a></template>
       <script>
         /* Line 2 alignment: put the red rule's left edge on the N's stem (ink left), measured once fonts load. */
         (function () {
@@ -1385,6 +1389,31 @@
           queue();
         })();
       </script>
+      <header class="nav x-nav x-nav--red" id="x-nav">
+        <nav class="x-nav__top" aria-label="Sections">
+          <a class="x-nav__g" href="#today" data-group="today" aria-expanded="true">Today</a>
+          <a class="x-nav__g" href="#arcs" data-group="explore" aria-expanded="false">Explore</a>
+          <a class="x-nav__g" href="#archive" data-group="library" aria-expanded="false">Library</a>
+          <a class="x-nav__g" href="#following" data-group="following" aria-expanded="false">Saved</a>
+          <a class="x-nav__x" href="tools/">Tools</a>
+          <span class="x-nav__tools"><button type="button" class="x-theme x-paperbtn" id="paperToggle" aria-pressed="false" title="Paper view"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z" /><path d="M17 9h3v9a2 2 0 0 1-4 0M7 9h7M7 12.5h7M7 16h4" stroke-linecap="round" /></g></svg><span>Paper</span></button><button type="button" class="x-theme" id="x-theme" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="x-theme__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+          <svg class="x-theme__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></g></svg>
+        </button></span>
+        </nav>
+        <nav class="x-nav__sub" data-group="today" aria-label="Today">
+          <a href="#today">Lead story</a><a href="#stories">Top stories</a><a href="#releases">Releases</a><a href="#ai-business">AI business</a><a href="#github">Repos</a><a href="#research">Papers</a>
+        </nav>
+        <nav class="x-nav__sub" data-group="explore" aria-label="Explore" hidden>
+          <a href="#arcs">Story arcs</a><a href="#pulse">Pulse</a><a href="#star-race">Star race</a><a href="#pillars">Pillars</a><a href="#map">Map</a><a href="#graph">Graph</a>
+        </nav>
+        <nav class="x-nav__sub" data-group="library" aria-label="Library" hidden>
+          <a href="#archive">Archive</a><a href="#covers">Covers</a><a href="#issues">Past issues</a><a href="#directory">Who and where</a><a href="#glossary">Glossary and flashcards</a>
+        </nav>
+        <nav class="x-nav__sub" data-group="following" aria-label="Saved" hidden>
+          <a href="#following">Your saved items</a>
+        </nav>
+      </header>
       <script>
         /* Theme toggle: overrides the system setting; the choice is kept when storage allows, else for this visit. */
         (function () {
@@ -1423,27 +1452,6 @@
           sync();
         })();
       </script>
-      <header class="nav x-nav x-nav--red" id="x-nav">
-        <nav class="x-nav__top" aria-label="Sections">
-          <a class="x-nav__g" href="#today" data-group="today" aria-expanded="true">Today</a>
-          <a class="x-nav__g" href="#arcs" data-group="explore" aria-expanded="false">Explore</a>
-          <a class="x-nav__g" href="#archive" data-group="library" aria-expanded="false">Library</a>
-          <a class="x-nav__g" href="#following" data-group="following" aria-expanded="false">Saved</a>
-          <a class="x-nav__x" href="tools/">Tools</a>
-        </nav>
-        <nav class="x-nav__sub" data-group="today" aria-label="Today">
-          <a href="#today">Lead story</a><a href="#stories">Top stories</a><a href="#releases">Releases</a><a href="#ai-business">AI business</a><a href="#github">Repos</a><a href="#research">Papers</a>
-        </nav>
-        <nav class="x-nav__sub" data-group="explore" aria-label="Explore" hidden>
-          <a href="#arcs">Story arcs</a><a href="#pulse">Pulse</a><a href="#star-race">Star race</a><a href="#pillars">Pillars</a><a href="#map">Map</a><a href="#graph">Graph</a>
-        </nav>
-        <nav class="x-nav__sub" data-group="library" aria-label="Library" hidden>
-          <a href="#archive">Archive</a><a href="#covers">Covers</a><a href="#issues">Past issues</a><a href="#directory">Who and where</a><a href="#glossary">Glossary and flashcards</a>
-        </nav>
-        <nav class="x-nav__sub" data-group="following" aria-label="Saved" hidden>
-          <a href="#following">Your saved items</a>
-        </nav>
-      </header>
       <main class="main">
         <section class="section x-lead-sec" id="today" data-nav="Today" aria-label="Today's lead story">
           <div class="x-bluf x-bluf--top" role="note" aria-label="Today's bottom line">
@@ -4654,7 +4662,7 @@
           function on(r) { return d10(r.Date) === d; }
           var st = rows(D, "Stories").filter(function (r) { return on(r) && s(r.Headline); }), L = st[0];
           var date = d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
-          var lk = document.querySelector(".x-mast .otb-lockup"), mast = "";
+          var tp = document.getElementById("otb-lockup-tpl"), lk = tp && tp.content.querySelector(".otb-lockup"), mast = "";
           if (lk) { lk = lk.cloneNode(true); lk.removeAttribute("href"); lk.setAttribute("aria-hidden", "true"); mast = lk.outerHTML; }
           var src = L ? cov(d) : "";
           var blr = window.XBlufFor ? window.XBlufFor(iss) : { bl: s(iss["Day bottom line"]), pv: [] };
