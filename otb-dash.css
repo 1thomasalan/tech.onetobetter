@@ -1136,8 +1136,15 @@ html[data-theme="dark"] .tbr-bar__track, html[data-theme="dark"] .tbr-mini i, ht
 .tbr--print .tbr-bar__track, .tbr--print .tbr-mini i { background: #eeeeee }
 
 /* 2026-12-05 headline breaks: below desktop, use the full width and balance the lines */
-.tbr-bottom { text-wrap: balance }
-@media (max-width: 1023px) { .tbr-bottom { max-width: none; font-size: clamp(32px, 7.6vw, 64px) } }
+/* 2026-12-06: no 18ch cap at any width (Alan, iPad landscape: 3 short lines with an empty right side looked broken); the headline uses the content column, balanced */
+.tbr-bottom { text-wrap: balance; max-width: none }
+@media (min-width: 1024px) { .tbr-bottom { font-size: clamp(48px, 5.4vw, 64px) } } /* 55px on a 1024 iPad, 64px from ~1185: a 60-character headline sets in 2 full lines instead of 3 short ones */
+@media (max-width: 1023px) { .tbr-bottom { font-size: clamp(32px, 7.6vw, 64px) } }
+/* 2026-12-06: same fix for the other short caps on wide screens: section titles 22ch -> 34ch (a 70-character chart title ran to 3 short lines, "Watched so you don't / have to" broke), the chart take 40ch -> 60ch (left "business." alone on line 2); balanced/pretty wrapping so no orphan words */
+.tbr--web .tbr-sec h2 { max-width: 34ch; text-wrap: balance }
+.tbr--web .tbr-take, .main .tbr--web p.tbr-take { max-width: 60ch; text-wrap: balance }
+.tbr--web .tbr-result h3 { max-width: 60ch; text-wrap: balance }
+.tbr--web .tbr-dek, .tbr--web .tbr-card h3 { text-wrap: pretty }
 @media (max-width: 600px) { .tbr-bottom { font-size: clamp(30px, 9.2vw, 52px) } }
 
 /* ---------- "Learn more your way" prompt buttons + prompt window (Alan approved the mockup 2026-12-05, site 4ffa9d33). Story drawer only.
@@ -1209,3 +1216,6 @@ html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 22px }
   .sh .tbr-mast { padding-top: 0 }
   html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 14px }
 }
+/* 2026-12-06: Connections is a link to Explore > Graph now (was a button opening a dark overlay) */
+.tbd a.tbd-pill, .main .tbd a.tbd-pill { color: var(--ink); text-decoration: none }
+.tbd a.tbd-pill.is-dark, .main .tbd a.tbd-pill.is-dark { color: var(--card) }

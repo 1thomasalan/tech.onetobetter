@@ -61,6 +61,50 @@
     return { pre: m[1], n: n, dec: (raw.split(".")[1] || "").length, suf: m[3], comma: raw.indexOf(",") >= 0 };
   }
   function cnt(s, cls) { return '<span class="tbr-n' + (cls ? " " + cls : "") + '" data-n="' + esc(s) + '">' + esc(s) + "</span>"; }
+  // Count-up for big numbers (2026-12-06). Each number starts when IT is on screen (it used to start when its whole
+  // card/section was 20% in view, so on an iPad the count ran below the fold and readers only saw the final value).
+  // Only plain amounts count ("$78B", "$0.80", "47%", "5,000+", "1M"); years ("2027") and labels with letters before
+  // the digits ("GPT-5", "H1") stay static. Reduced motion or no IntersectionObserver: the final value, untouched.
+  function countable(s) {
+    var p = numParts(s);
+    if (!p || !(p.n > 0)) return null;
+    if (!/^[^A-Za-z0-9]{0,3}$/.test(p.pre) || /\d/.test(p.suf) || p.suf.length > 14) return null;
+    if (!p.pre && !p.comma && !p.dec && !p.suf.trim() && p.n >= 1900 && p.n <= 2100) return null;
+    return p;
+  }
+  function fmtN(p, v) { var s = p.dec ? v.toFixed(p.dec) : String(Math.round(v)); if (p.comma) s = Number(s).toLocaleString("en-US", { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }); return p.pre + s + p.suf; }
+  function countRun(el, dur) {
+    if (el._done) return; el._done = 1;
+    var fin = el.getAttribute("data-n"), p = countable(fin);
+    if (!p || REDUCED) { el.textContent = fin; return; }
+    var t0 = null, q = !p.dec && p.n < 10 ? { pre: p.pre, n: p.n, dec: 1, suf: p.suf, comma: false } : p; dur = dur || 1400; // "1M" passes through 0.4M, not 0M 0M 1M
+    function step(t) { if (!t0) t0 = t; var k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? fmtN(q, p.n * e) : fin; if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function countUp(els, dur) {
+    els = [].filter.call(els, function (el) { if (!el.hasAttribute("data-n")) el.setAttribute("data-n", el.textContent); return !el._done && countable(el.getAttribute("data-n")); });
+    if (!els.length || REDUCED || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
+    els.forEach(function (el) { el.textContent = fmtN(countable(el.getAttribute("data-n")), 0); });
+    var left = els.slice();
+    function go(el) { var i = left.indexOf(el); if (i < 0) return; left.splice(i, 1); io.unobserve(el); countRun(el, dur); }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) go(e.target); }); }, { threshold: 0.6, rootMargin: "0px 0px -6% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+    // belt and braces: a scroll check (some Safari versions are lazy with observers during momentum scrolling); numbers
+    // already scrolled past (anchor jumps, restored scroll) get their final value straight away
+    var q = 0;
+    function check() {
+      q = 0;
+      left.slice().forEach(function (el) {
+        var r = el.getBoundingClientRect(); if (!r.width && !r.height) return;
+        if (r.bottom < 0) { var i = left.indexOf(el); left.splice(i, 1); io.unobserve(el); el._done = 1; el.textContent = el.getAttribute("data-n"); }
+        else if (r.top < innerHeight * 0.94 && r.bottom > 0) go(el);
+      });
+      if (!left.length) { removeEventListener("scroll", sc); removeEventListener("resize", sc); }
+    }
+    function sc() { if (!q) q = requestAnimationFrame(check); }
+    addEventListener("scroll", sc, { passive: true }); addEventListener("resize", sc);
+    setTimeout(check, 400);
+  }
   function emph(t) { return esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
   function lnk(s, cls) { return s && s.url ? '<a class="' + (cls || "tbr-link") + '" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label || host(s.url)) + "</a>" : ""; }
   var ICON = {
@@ -173,7 +217,7 @@
       var ing = function (x, c) { return '<div class="tbr-ing ' + c + '"><p class="tbr-label">' + esc(x.k) + "</p><p><b>" + esc(x.t) + "</b>" + esc(x.x) + (x.src ? ' <span class="tbr-ingsrc">' + lnk(x.src) + "</span>" : "") + "</p></div>"; };
       h += '<section class="tbr-sec" id="tb-build" aria-labelledby="tbr-h-bd"><div class="tbr-sec__head"><h2 id="tbr-h-bd">' + esc(B.title) + '</h2><span class="tbr-label tbr-label--red">' + esc(B.kick || "Build this weekend") + "</span></div>" +
         '<div class="tbr-build"><div class="tbr-merge">' + ing(B.a, "tbr-ing--a") + '<span class="tbr-op tbr-op--plus" aria-hidden="true">+</span>' + ing(B.b, "tbr-ing--b") + "</div>" +
-        '<div class="tbr-eqrow"><span class="tbr-op tbr-op--eq" aria-hidden="true">=</span></div><div class="tbr-result"><p class="tbr-label tbr-label--red">The result</p><h3>' + esc(B.result) + "</h3>" +
+        '<div class="tbr-eqrow"><span class="tbr-op tbr-op--eq" aria-hidden="true">=</span></div><div class="tbr-result"><p class="tbr-label tbr-label--red">The result</p><h3>' + nobr(B.result) + "</h3>" +
         (B.flow && B.flow.length ? '<div class="tbr-flow" aria-label="How it works">' + B.flow.map(function (f) { return '<span class="tbr-step">' + esc(f) + "</span>"; }).join('<span class="tbr-arrow" aria-hidden="true">\u2192</span>') + "</div>" : "") +
         (B.rows && B.rows.length ? '<div class="tbr-rows">' + B.rows.map(function (r) { return "<p><b>" + esc(r.k) + "</b><span>" + esc(r.x) + "</span></p>"; }).join("") + "</div>" : "") +
         '</div><p class="tbr-note">' + esc(B.note || "Our idea, not a product.") + "</p></div></section>";
@@ -227,7 +271,7 @@
     var hX = h;
     h = print ? hA + '<div class="tbr-pr2">' + hC + hB + "</div>" + hT + '<div class="tbr-pr3">' + hW + hX + "</div>" : hA + hC + hB + hT + hW + hX;
     h += '<footer class="tbr-foot"><p>AI-assisted summaries. Always check the linked sources.</p><p><strong>A One to Better project</strong>' + (print ? " \u00b7 tech.onetobetter.com" : "") + "</p>" +
-      (print ? "" : '<p class="tbr-foot__tools"><button type="button" class="tbr-fbtn" data-tbd="graph" aria-haspopup="dialog">Connections map</button>' + (opts.permalink ? '<a class="tbr-fbtn" href="' + esc(opts.permalink) + '">Permalink</a>' : "") + "</p>") + "</footer>";
+      (print ? "" : '<p class="tbr-foot__tools"><a class="tbr-fbtn" href="' + esc(graphHref(M.date)) + '" data-tbd="graph">Connections map</a>' + (opts.permalink ? '<a class="tbr-fbtn" href="' + esc(opts.permalink) + '">Permalink</a>' : "") + "</p>") + "</footer>";
     root.innerHTML = h;
     root.classList.add("tbd", "tbr", print ? "tbr--print" : "tbr--web");
     var api = { root: root, M: M, D: D, print: print };
@@ -245,31 +289,25 @@
     var parts = [].slice.call(root.querySelectorAll(".tbr-rv, .tbr-why, .tbr-type, .tbr-chart, .tbr-build, .tbr-mini, .tbr-win, .tbr-card"));
     if (REDUCED || !("IntersectionObserver" in window)) { parts.forEach(function (e) { e.classList.add("is-in"); }); return; }
     root.classList.add("tbr-anim");
-    function fmt(p, v) { var s = p.dec ? v.toFixed(p.dec) : String(Math.round(v)); if (p.comma) s = Number(s).toLocaleString("en-US", { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }); return p.pre + s + p.suf; }
-    function count(el, dur) {
-      if (el._done) return; el._done = 1;
-      var fin = el.getAttribute("data-n"), p = numParts(fin);
-      if (!p) return;
-      var t0 = null; dur = dur || 1400;
-      function step(t) { if (!t0) t0 = t; var k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(p, p.n * e); if (k < 1) requestAnimationFrame(step); else el.textContent = fin; }
-      requestAnimationFrame(step);
-    }
-    nums.forEach(function (el) { var p = numParts(el.getAttribute("data-n")); if (p) el.textContent = fmt(p, 0); });
     // opening visual: counters start when each station lights up
-    [].forEach.call(root.querySelectorAll(".tbr-ov__st"), function (st) { var at = parseFloat(st.getAttribute("data-at")) || 0, n = st.querySelector(".tbr-n"); if (n) setTimeout(function () { count(n, 1100); }, at * 1000); });
-    [].forEach.call(root.querySelectorAll(".tbr-ov .tbr-n"), function (n) { if (!n.closest(".tbr-ov__st")) setTimeout(function () { count(n, 1100); }, 500); });
+    var ovn = nums.filter(function (n) { return n.closest(".tbr-ov") && countable(n.getAttribute("data-n")); });
+    ovn.forEach(function (n) { n.textContent = fmtN(countable(n.getAttribute("data-n")), 0); });
+    [].forEach.call(root.querySelectorAll(".tbr-ov__st"), function (st) { var at = parseFloat(st.getAttribute("data-at")) || 0, n = st.querySelector(".tbr-n"); if (n) setTimeout(function () { countRun(n, 1100); }, at * 1000); });
+    [].forEach.call(root.querySelectorAll(".tbr-ov .tbr-n"), function (n) { if (!n.closest(".tbr-ov__st")) setTimeout(function () { countRun(n, 1100); }, 500); });
+    // every other number counts when the number itself comes into view
+    countUp(nums.filter(function (n) { return !n.closest(".tbr-ov"); }));
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         e.target.classList.add("is-in"); io.unobserve(e.target);
-        [].forEach.call(e.target.querySelectorAll(".tbr-n"), function (n) { if (!n.closest(".tbr-ov")) count(n); });
       });
     }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
     parts.forEach(function (e) { io.observe(e); });
     [].forEach.call(root.querySelectorAll(".tbr-sec"), function (s) { io.observe(s); });
     // safety net: everything visible after 6s even if an observer never fires
     setTimeout(function () {
-      parts.forEach(function (e) { if (e.getBoundingClientRect().top < innerHeight) { e.classList.add("is-in"); [].forEach.call(e.querySelectorAll(".tbr-n"), function (n) { if (!n._done) { n._done = 1; n.textContent = n.getAttribute("data-n"); } }); } });
+      parts.forEach(function (e) { if (e.getBoundingClientRect().top < innerHeight) e.classList.add("is-in"); });
+      ovn.forEach(function (n) { if (!n._done) countRun(n, 1); });
     }, 6000);
   }
 
@@ -283,7 +321,7 @@
     var h = "";
     if (!print && opts.toolbar !== false) {
       h += '<div class="tbd-bar0"><span class="tbd-ed">Issue ' + esc(M.issue_no) + " \u00b7 " + esc(md(M.date)) + (opts.permalink ? ' \u00b7 <a href="' + esc(opts.permalink) + '">Permalink</a>' : "") + "</span>" +
-        '<button type="button" class="tbd-pill" data-tbd="graph" aria-haspopup="dialog"><i aria-hidden="true"></i>Connections</button></div>';
+        '<a class="tbd-pill" href="' + esc(graphHref(M.date)) + '" data-tbd="graph"><i aria-hidden="true"></i>Connections</a></div>';
     }
     h += '<header class="tbd-mast"><h1 class="tbd-wm"><a href="' + esc(opts.home || "./") + '">The Tech <i>Brief</i></a></h1>' +
       '<div class="tbd-dl"><span class="l"><span class="tbd-full">A One to Better project \u00b7 Issue No. ' + esc(M.issue_no) + '</span><span class="tbd-short">' + esc(String(M.date_label || "").replace(/^(\w{3})\w*, (\w{3})\w* (\d+), (\d{4})$/, "$1, $2 $3, $4")) + '</span></span><span class="c">' + esc(M.date_label) + '</span><span class="r"><span class="tbd-asof">As of ' + esc(M.date) + "</span></span></div></header>";
@@ -295,7 +333,7 @@
       h += '<article class="tbd-card" style="--i:' + i + '" data-story="' + esc(s.id) + '">' + thumb(s.img, s.head, s.img_src, s.img_pos, s.big && s.big.n) +
         '<div class="tbd-cb"><div class="tbd-top"><span class="tbd-kick">0' + (i + 1) + " \u00b7 " + esc(s.tag) + '</span><span class="tbd-kick is-g">' + esc(s.co) + "</span></div>" +
         '<h3 class="tbd-head">' + nobr(s.head) + '</h3><p class="tbd-dek">' + nobr(s.dek) + "</p>" +
-        '<div class="tbd-num"><span class="n">' + esc(s.big.n) + '</span><span class="l">' + esc(s.big.l) + "</span></div>" +
+        '<div class="tbd-num"><span class="n" data-n="' + esc(s.big.n) + '">' + esc(s.big.n) + '</span><span class="l">' + esc(s.big.l) + "</span></div>" +
         '<div class="tbd-viz">' + viz(s) + "</div>" +
         '<p class="tbd-so"><b>So what </b>' + esc(s.so) + "</p>" +
         '<div class="tbd-srow"><span>' + chips(s.sources) + "</span>" + (print ? "" : '<button type="button" class="tbd-open" data-open="' + esc(s.id) + '" aria-haspopup="dialog">Details<span class="tbd-vh"> on ' + esc(s.head) + "</span></button>") + "</div></div></article>";
@@ -337,7 +375,7 @@
       '<p class="tbd-legend">' + esc(P.legend) + "</p></div>";
     // one percent + connections
     h += '<section class="tbd-one" aria-label="One percent better"><p class="tbd-kick">One percent <br>better</p><div><p class="t">' + esc(D.one.t) + '</p><p class="x">' + esc(D.one.x) + "</p></div>" +
-      '<div class="tbd-conn"><span>' + (print ? "Online: tap <b>Connections</b>" + (D.business.some(function (x) { return x.play; }) ? " \u00b7 <b>Try it</b> on AI at work" : "") + "<br>" : "") + esc(counts) + "</span>" + (print ? "" : '<button type="button" class="tbd-pill is-dark" data-tbd="graph" aria-haspopup="dialog"><i aria-hidden="true"></i>Connections</button>') + "</div></section>";
+      '<div class="tbd-conn"><span>' + (print ? "Online: tap <b>Connections</b>" + (D.business.some(function (x) { return x.play; }) ? " \u00b7 <b>Try it</b> on AI at work" : "") + "<br>" : "") + esc(counts) + "</span>" + (print ? "" : '<a class="tbd-pill is-dark" href="' + esc(graphHref(M.date)) + '" data-tbd="graph"><i aria-hidden="true"></i>Connections</a>') + "</div></section>";
     h += '<footer class="tbd-foot"><p><b>Sources</b> ' + (D.footer_sources || []).map(esc).join(" \u00b7 ") + '. Company figures are as each company reports. <b>\u2197 = source link.</b></p>' +
       '<p class="tbd-disc">Curated and checked with AI. AI can make mistakes, so check the sources on anything important.</p><p class="tbd-otb">A One to Better project' + (print ? " \u00b7 tech.onetobetter.com" : "") + "</p></footer>";
     root.innerHTML = h;
@@ -362,6 +400,7 @@
     var parts = root.querySelectorAll(".tbd-card, .tbd-tile, .tbd-pulse, .tbd-bl, .tbd-mast, .tbd-one");
     if (REDUCED || !("IntersectionObserver" in window)) { [].forEach.call(parts, function (e) { e.classList.add("is-in"); }); return; }
     root.classList.add("tbd-anim");
+    countUp(root.querySelectorAll(".tbd-card .tbd-num .n"));
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
     [].forEach.call(parts, function (e) { io.observe(e); });
     setTimeout(function () { [].forEach.call(parts, function (e) { e.classList.add("is-in"); }); }, 4000);
@@ -403,16 +442,55 @@
     sv.innerHTML = p; pu.insertAdjacentHTML("beforeend", lab);
   }
 
+  // ---------------------------------------------------------------- Connections map = Explore > Graph (2026-12-06)
+  // The issue's "Connections map" used to open its own always-dark overlay (openGraph below, no longer linked). It now
+  // opens the Library's Explore graph (#graph on the home page, drawn by the home page's XGraph, which follows the
+  // site theme), with the date filter set to this issue. Links work without JS: ./?graph=<date>#graph (both pages
+  // resolve ./ to the home page; /brief/ pages have <base href="../../">).
+  function graphHref(date) { return "./?graph=" + encodeURIComponent(date || "") + "#graph"; }
+  function goGraph(date) {
+    var sec = document.getElementById("graph"), box = document.getElementById("gr-box");
+    if (!sec || !box) return false;
+    var sel = document.getElementById("gr-date"), tries = 0, user = false;
+    var stop = function () { user = true; };
+    setTimeout(function () { ["wheel", "touchmove", "keydown"].forEach(function (n) { addEventListener(n, stop, { passive: true, once: true }); }); }, 50);
+    function place() {
+      if (user) return;
+      var de = document.documentElement, sb = de.style.scrollBehavior;
+      de.style.scrollBehavior = "auto"; // the page scrolls smoothly by CSS; jumps here must land at once
+      sec.scrollIntoView({ block: "start" }); // otb-app.js switches the phone app to its Explore tab first
+      var top = 0;
+      ["x-nav", "otb-apphead"].forEach(function (id) {
+        var e = document.getElementById(id); if (!e) return;
+        var cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || (cs.position !== "sticky" && cs.position !== "fixed")) return;
+        var r = e.getBoundingClientRect(); if (r.top <= 1 && r.bottom > top) top = r.bottom;
+      });
+      window.scrollTo(0, Math.max(0, sec.getBoundingClientRect().top + (window.scrollY || de.scrollTop) - top - 8));
+      de.style.scrollBehavior = sb;
+    }
+    function setDate() {
+      if (window.XLazy && XLazy.now) { try { XLazy.now("graph"); } catch (e) {} } // the home page draws the graph lazily
+      if (!date || !sel) return true;
+      if (![].some.call(sel.options, function (o) { return o.value === date; })) return false;
+      if (sel.value !== date) { sel.value = date; try { sel.dispatchEvent(new Event("change")); } catch (e) {} }
+      return true;
+    }
+    place();
+    (function wait() { if (setDate() || ++tries > 60) { place(); [400, 1000, 2000, 3200].forEach(function (t) { setTimeout(place, t); }); return; } setTimeout(wait, 250); })();
+    return true;
+  }
+  function graphFromUrl() { var m = /[?&]graph=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (m) goGraph(m[1]); }
+
   // ---------------------------------------------------------------- interactions
   var layer, drawer, lastFocus;
   function wire(api) {
     api.root.addEventListener("click", function (ev) {
       var t = ev.target;
+      var gl = t.closest('a[data-tbd="graph"]');
+      if (gl && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && goGraph(api.M.date)) { ev.preventDefault(); try { history.pushState(null, "", gl.getAttribute("href")); } catch (e) {} return; }
       if (t.closest("a")) return;
       var pl = t.closest("[data-play-open], [data-play]");
       if (pl) { openPlay(api, pl.getAttribute("data-play-open") || pl.getAttribute("data-play")); return; }
-      var g = t.closest('[data-tbd="graph"]');
-      if (g) { openGraph(api); return; }
       var o = t.closest("[data-open]");
       if (o) { openStory(api, o.getAttribute("data-open")); return; }
       if (t.closest("button")) return;
@@ -423,7 +501,8 @@
       if (ev.key === "Escape") { if (ask && ask.classList.contains("is-on")) closeAsk(); else if (drawer && drawer.classList.contains("is-on")) closeStory(); else if (layer && layer.classList.contains("is-on")) closeGraph(); }
       if (ev.key === "Tab") trap(ev);
     });
-    if (/[?&]tbd=graph/.test(location.search) || location.hash === "#connections") setTimeout(function () { openGraph(api); }, 300);
+    // old Connections deep links now open the Explore graph (same map as Explore > Graph, filtered to this issue)
+    if (/[?&]tbd=graph/.test(location.search) || location.hash === "#connections") { if (!goGraph(api.M.date)) { try { location.replace(new URL(graphHref(api.M.date), document.baseURI).href); } catch (e) { location.href = graphHref(api.M.date); } } }
     var m = /[?&]tbd=story-([a-z0-9-]+)/.exec(location.search);
     if (m) setTimeout(function () { openStory(api, m[1]); }, 300);
     // play deep links: ?tbd=play-<id> or #play-<id>
@@ -907,6 +986,7 @@
       new MutationObserver(function () { var s = document.getElementById("today"); if (s && s.firstChild !== host0) s.insertBefore(host0, s.firstChild); }).observe(host0.parentNode, { childList: true });
     }
   }
-  window.TBDash = { render: render, layoutGraph: function () { if (layer) layoutGraph(layer._api); }, graph: function () { return layer && layer._graph; }, openGraph: function () { if (window.TBDash.api) openGraph(window.TBDash.api); }, openStory: function (id) { if (window.TBDash.api) openStory(window.TBDash.api, id); }, openPlay: function (id) { if (window.TBDash.api) openPlay(window.TBDash.api, id); }, prompt: buildPrompt, close: function () { closeAsk(true); closeStory(); closeGraph(); } };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  window.TBDash = { render: render, layoutGraph: function () { if (layer) layoutGraph(layer._api); }, graph: function () { return layer && layer._graph; }, openGraph: function () { return goGraph(window.TBDash.api && window.TBDash.api.M.date); }, overlay: function () { if (window.TBDash.api) openGraph(window.TBDash.api); }, openStory: function (id) { if (window.TBDash.api) openStory(window.TBDash.api, id); }, openPlay: function (id) { if (window.TBDash.api) openPlay(window.TBDash.api, id); }, prompt: buildPrompt, close: function () { closeAsk(true); closeStory(); closeGraph(); } };
+  function boot() { mount(); setTimeout(graphFromUrl, 0); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
