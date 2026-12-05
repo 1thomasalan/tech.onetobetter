@@ -718,7 +718,7 @@
   function anyLayer() { return [].some.call(document.querySelectorAll(".x-dig-layer"), function (l) { return !l.hidden; }) || H.classList.contains("paper"); }
   document.addEventListener("touchstart", function (ev) {
     if (!on || window.scrollY > 0 || anyLayer() || ev.touches.length !== 1) { py0 = null; return; }
-    if (ev.target.closest && ev.target.closest(".otba-rail, .x-graph, .x-map, canvas, input, textarea, select")) { py0 = null; return; }
+    if (ev.target.closest && ev.target.closest(".otba-rail, .x-graph, .x-map, canvas, input, textarea, select, .tbd-dwrap, .tbd-glayer, .tbp-wrap")) { py0 = null; return; }
     py0 = ev.touches[0].clientY; pdy = 0; pulling = false;
   }, { passive: true });
   document.addEventListener("touchmove", function (ev) {

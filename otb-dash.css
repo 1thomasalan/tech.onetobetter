@@ -1139,3 +1139,57 @@ html[data-theme="dark"] .tbr-bar__track, html[data-theme="dark"] .tbr-mini i, ht
 .tbr-bottom { text-wrap: balance }
 @media (max-width: 1023px) { .tbr-bottom { max-width: none; font-size: clamp(32px, 7.6vw, 64px) } }
 @media (max-width: 600px) { .tbr-bottom { font-size: clamp(30px, 9.2vw, 52px) } }
+
+/* ---------- "Learn more your way" prompt buttons + prompt window (Alan approved the mockup 2026-12-05, site 4ffa9d33). Story drawer only.
+   Phone (<=600px): bottom sheet above the story drawer with drag handle. Desktop: centred 560px dialog over a dim overlay.
+   Brand: Helvetica, black/gray, #C81018 (#ef2b35 dark). Dark mode follows html[data-theme="dark"]. ---------- */
+.tbd-ptags.tbr-dwhy { grid-template-columns: 1fr; gap: 10px }
+.tbr-dwhy .tbp-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 14px; color: var(--ink); font-weight: 400; display: grid; gap: 6px; justify-items: start }
+.tbr-dwhy .tbp-card > span { display: block; margin: 0; font-size: 15px; line-height: 1.45; color: var(--g1) }
+.tbp-aud, .tbd-dbody p.tbp-aud { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--red) }
+.tbp-btn { margin-top: 4px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 2px; background: var(--card); color: var(--ink); font: 700 14px/1.2 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; text-align: left; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s }
+.tbp-btn:hover { border-color: var(--red); color: var(--red) }
+.tbp-btn svg { flex: 0 0 auto }
+.tbd-ptag .tbp-btn span, .tbp-btn span { display: inline; margin: 0; font: inherit; color: inherit }
+.tbp-fn, .tbd-dbody p.tbp-fn { margin: 2px 0 0 !important; font-size: 12.5px !important; line-height: 1.4; color: var(--g2) }
+.tbp-wrap { display: none; position: fixed; inset: 0; z-index: 1002; font-family: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; --red: #c81018; --ink: #121212; --g1: #383838; --g2: #5f5f5f; --line: #e2e2e2; --soft: #f4f4f4; --card: #fff; color: var(--ink); align-items: center; justify-content: center; padding: 24px }
+html[data-theme="dark"] .tbp-wrap { --red: #ef2b35; --ink: #f1f1f1; --g1: #d0d0d0; --g2: #a9a9a9; --line: #343437; --soft: #1f1f22; --card: #161618 }
+.tbp-wrap *, .tbp-wrap *::before { box-sizing: border-box }
+.tbp-wrap.is-on { display: flex }
+.tbp-dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s }
+html[data-theme="dark"] .tbp-dim { background: rgba(0,0,0,.6) }
+.tbp-wrap.is-shown .tbp-dim { opacity: 1 }
+.tbp-box { position: relative; width: 560px; max-width: 100%; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 18px 26px 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.25); opacity: 0; transform: translateY(8px) scale(.98); transition: opacity .2s ease-out, transform .2s ease-out; font-size: 16px; line-height: 1.45 }
+.tbp-wrap.is-shown .tbp-box { opacity: 1; transform: none }
+.tbp-box h2, .tbp-box p, .tbp-box ol { margin: 0 }
+.tbp-grip { display: none }
+.tbp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-right: -12px }
+.tbp-x { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 22px; border: 0; background: var(--soft); color: var(--g1); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer }
+.tbp-x:hover { color: var(--ink) }
+.tbp-h { font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; color: var(--ink) }
+.tbp-d { font-size: 15px; color: var(--g1) }
+.tbp-steps { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13.5px; color: var(--g1) }
+.tbp-steps li { display: inline-flex; align-items: center; gap: 6px }
+.tbp-steps b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--red); color: #fff; font-size: 12px; font-weight: 700 }
+.tbp-prompt { flex: 0 1 auto; min-height: 96px; max-height: 34vh; max-height: 34dvh; overflow-y: auto; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 12px; font: 14px/1.5 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink) }
+.tbp-copy { flex: 0 0 auto; align-self: flex-start; min-height: 50px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--red); border-radius: 2px; background: var(--red); color: #fff; font: 700 16px/1.2 "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif; cursor: pointer; transition: background-color .15s, color .15s }
+.tbp-copy:hover { filter: brightness(.94) }
+.tbp-copy.is-done { background: var(--card); color: var(--red) }
+.tbp-hint { font-size: 13.5px; color: var(--red) }
+.tbp-hint:empty { display: none }
+.tbp-box .tbp-fn { margin: 0 !important }
+.tbp-wrap :focus-visible, .tbr-dwhy .tbp-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+@media (max-width: 600px) {
+  .tbp-wrap { align-items: flex-end; padding: 0 }
+  .tbp-box { width: 100%; max-height: 92vh; max-height: 92dvh; border: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom, 0px)); opacity: 1; transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 34px rgba(0,0,0,.22) }
+  .tbp-grip { display: block; position: sticky; top: 0; flex: 0 0 auto; height: 24px; margin: 0 -18px -8px; background: var(--card); z-index: 2; touch-action: none; cursor: grab }
+  .tbp-grip::before { content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: #cfcfcf }
+  html[data-theme="dark"] .tbp-grip::before { background: #4a4a4e }
+  .tbp-top { margin-right: -6px }
+  .tbp-copy { align-self: stretch; width: 100% }
+  .tbr-dwhy .tbp-btn { font-size: 15px }
+}
+@media (prefers-reduced-motion: reduce) { .tbp-dim, .tbp-box, .tbp-btn, .tbp-copy { transition: none !important } }
+@media print { .tbp-btn, .tbp-fn, .tbp-wrap { display: none !important } }
+/* dark: white text on #ef2b35 is under 4.5:1, so solid fills with white text use the light brand red; red text keeps #ef2b35 */
+html[data-theme="dark"] .tbp-copy:not(.is-done), html[data-theme="dark"] .tbp-steps b { background: #c81018; border-color: #c81018 }

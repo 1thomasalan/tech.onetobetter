@@ -420,7 +420,7 @@
       if (c) openStory(api, c.getAttribute("data-story"));
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { if (drawer && drawer.classList.contains("is-on")) closeStory(); else if (layer && layer.classList.contains("is-on")) closeGraph(); }
+      if (ev.key === "Escape") { if (ask && ask.classList.contains("is-on")) closeAsk(); else if (drawer && drawer.classList.contains("is-on")) closeStory(); else if (layer && layer.classList.contains("is-on")) closeGraph(); }
       if (ev.key === "Tab") trap(ev);
     });
     if (/[?&]tbd=graph/.test(location.search) || location.hash === "#connections") setTimeout(function () { openGraph(api); }, 300);
@@ -432,11 +432,12 @@
     addEventListener("hashchange", function () { var h = /^#play-([a-z0-9-]+)$/.exec(location.hash); if (h) openPlay(api, h[1]); });
   }
   function trap(ev) {
-    var box = drawer && drawer.classList.contains("is-on") ? drawer : layer && layer.classList.contains("is-on") ? layer : null;
+    var box = ask && ask.classList.contains("is-on") ? ask.querySelector(".tbp-box") : drawer && drawer.classList.contains("is-on") ? drawer : layer && layer.classList.contains("is-on") ? layer : null;
     if (!box) return;
     var f = [].filter.call(box.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]'), function (e) { return e.offsetParent !== null; });
     if (!f.length) return;
     var a = f[0], z = f[f.length - 1];
+    if (!box.contains(document.activeElement)) { ev.preventDefault(); a.focus(); return; }
     if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); }
     else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
   }
@@ -450,7 +451,7 @@
     var ctry = []; cos.forEach(function (c) { if (c.c && ctry.indexOf(cn[c.c]) < 0) ctry.push(cn[c.c]); });
     if (!(drawer && drawer.classList.contains("is-on"))) lastFocus = document.activeElement;
     ensureDrawer(api);
-    drawer.classList.remove("pl-wrap"); drawer._play = null;
+    drawer.classList.remove("pl-wrap"); drawer._play = null; drawer._story = s;
     var n = D.stories.indexOf(s) + 1;
     drawer.querySelector(".tbd-dbody").innerHTML =
       '<p class="tbd-kick">0' + n + " \u00b7 " + esc(s.tag) + " \u00b7 " + esc(s.co) + '</p><h2 id="tbd-dh">' + nobr(s.head) + "</h2><div>" + chips(s.sources) + "</div>" +
@@ -458,7 +459,7 @@
       '<div class="tbd-tart"><b>' + esc(s.big.n) + "</b><span>" + esc(s.big.l) + "</span></div>" +
       "<p>" + nobr(s.dek) + " " + esc(s.more || "") + "</p>" +
       '<h3 class="tbd-dsec">The numbers</h3>' + viz(s, true) +
-      (s.why ? '<h3 class="tbd-dsec">Why it matters to you</h3><div class="tbd-ptags tbr-dwhy">' + [["everyone", "Everyone"], ["builders", "Builders"], ["business", "Business"]].filter(function (k) { return s.why[k[0]]; }).map(function (k) { return '<div class="tbd-ptag">' + k[1] + "<span>" + esc(s.why[k[0]]) + "</span></div>"; }).join("") + "</div>"
+      (s.why ? '<h3 class="tbd-dsec">Why it matters to you</h3><div class="tbd-ptags tbr-dwhy">' + AUD.filter(function (k) { return s.why[k[0]]; }).map(function (k) { return '<div class="tbd-ptag tbp-card"><p class="tbp-aud">' + k[1] + '</p><span>' + esc(s.why[k[0]]) + '</span><button type="button" class="tbp-btn" data-ask="' + k[0] + '" aria-haspopup="dialog"><span>' + k[2] + '</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>'; }).join("") + '<p class="tbp-fn">Prompts are a starting point. AI can be wrong, so check the linked sources.</p></div>'
         : (s.pillars && s.pillars.length && !(D.format === "remix" || D.opener) ? '<h3 class="tbd-dsec">Pillars it touches</h3><div class="tbd-ptags">' + s.pillars.map(function (p) { return '<div class="tbd-ptag">' + esc(p.k) + "<span>" + esc(p.why) + "</span></div>"; }).join("") + "</div>" : "")) +
       '<h3 class="tbd-dsec">Who\u2019s involved</h3><div>' + cos.map(function (c) { return '<span class="tbd-tagc">' + esc(c.name) + "</span>"; }).join("") + ctry.map(function (c) { return '<span class="tbd-tagc is-ctry">' + esc(c) + "</span>"; }).join("") + "</div>" +
       '<h3 class="tbd-dsec">So what</h3><p>' + esc(s.so) + "</p>" +
@@ -477,6 +478,7 @@
     drawer.addEventListener("click", function (ev) {
       if (ev.target.closest("[data-close]")) return closeStory();
       var c = ev.target.closest("[data-copy]"); if (c) return copyPrompt(c);
+      var q = ev.target.closest("[data-ask]"); if (q) return openAsk(drawer._story, q.getAttribute("data-ask"), q);
       var g = ev.target.closest("[data-play-go]"); if (g) return openPlay(drawer._api, g.getAttribute("data-play-go"));
     });
     dragToClose(drawer.querySelector(".tbd-drawer"));
@@ -568,6 +570,7 @@
   }
   function closeStory() {
     if (!drawer) return;
+    if (ask && ask.classList.contains("is-on")) closeAsk(true);
     drawer.classList.remove("is-shown");
     [].forEach.call(document.querySelectorAll(".tbd-it.is-sel, .tbr-work.is-sel"), function (e) { e.classList.remove("is-sel"); });
     if (/^#play-/.test(location.hash) && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
@@ -585,6 +588,128 @@
     el.addEventListener("pointermove", function (ev) { if (y0 == null) return; dy = Math.max(0, ev.clientY - y0); el.style.transform = "translateY(" + dy + "px)"; });
     function end() { if (y0 == null) return; y0 = null; el.style.transition = ""; if (dy > 90) closeStory(); else el.style.transform = ""; }
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  }
+
+
+  // ---------------------------------------------------------------- "Learn more your way" prompts (Alan approved the mockup 2026-12-05, site 4ffa9d33)
+  // Each "Why it matters" card in the story drawer gets a button that opens a copy-ready prompt for the reader's own AI.
+  // Prompts are built here from the story's own data (no daily work). Optional override: dash.stories[i].prompts {everyone, builders, business}.
+  var AUD = [["everyone", "Everyone", "Explain it to me simply"], ["builders", "Builders", "How can I build with it?"], ["business", "Business", "How could my business use it?"]];
+  function plain(t) { return String(t == null ? "" : t).replace(/<[^>]+>/g, "").replace(/\*/g, "").replace(/\s+/g, " ").trim(); }
+  function stop(t) { t = plain(t); return t && !/[.!?]$/.test(t) ? t + "." : t; }
+  function numLine(n, l) { n = plain(n); l = plain(l); return /^[a-z]/.test(l) ? n + " " + l : n + ": " + l; }
+  var STOPW = { the: 1, and: 1, a: 1, an: 1, of: 1, to: 1, in: 1, on: 1, for: 1, with: 1, its: 1, it: 1, as: 1, at: 1, by: 1, is: 1, are: 1, says: 1, say: 1, about: 1, per: 1 };
+  function words(t) { return plain(t).toLowerCase().split(/[^a-z0-9$%~]+/).filter(function (w) { return w && !STOPW[w]; }).map(function (w) { return w.length > 3 ? w.replace(/s$/, "") : w; }); }
+  function storyFacts(s) {
+    var c = [];
+    function add(t) { t = stop(t); if (t) c.push(t); }
+    add(s.dek); add(s.sum);
+    if (s.big && s.big.n) add(numLine(s.big.n, s.big.l));
+    if (s.stat && s.stat.n) add(numLine(s.stat.n, s.stat.l));
+    var v = s.viz || {};
+    if (v.type === "flow" && v.steps && v.steps.length) add((v.label ? plain(v.label) + ": " : "How it works: ") + v.steps.map(plain).join(" \u2192 "));
+    if (v.type === "funnel" && v.rows) v.rows.forEach(function (r) { if (!(s.big && plain(r.n) === plain(s.big.n)) && !(s.stat && plain(r.n) === plain(s.stat.n))) add(numLine(r.n, r.l)); });
+    if (v.type === "bars" && v.rows) add((v.label ? plain(v.label) + ": " : "") + v.rows.map(function (r) { return plain(r.l) + " " + plain(r.t); }).join("; "));
+    // drop a line whose words are (nearly) all said by the other lines; shortest lines go first
+    var keep = c.map(function () { return true; }), W = c.map(words);
+    c.map(function (t, i) { return i; }).sort(function (x, y) { return c[x].length - c[y].length; }).forEach(function (i) {
+      if (!W[i].length) { keep[i] = false; return; }
+      var other = {}; W.forEach(function (ws, j) { if (j !== i && keep[j]) ws.forEach(function (w) { other[w] = 1; }); });
+      var hit = W[i].filter(function (w) { return other[w]; }).length;
+      if (hit / W[i].length >= 0.75) keep[i] = false;
+    });
+    return c.filter(function (t, i) { return keep[i]; });
+  }
+  function buildPrompt(s, who) {
+    if (s.prompts && s.prompts[who]) return String(s.prompts[who]);
+    var urls = (s.sources || []).map(function (x) { return x.url; }).filter(Boolean);
+    var news = "The news: " + stop(s.head) + (s.co && plain(s.head).indexOf(plain(s.co)) < 0 ? " (" + plain(s.co) + ")" : "");
+    var facts = "What the sources say:\n" + storyFacts(s).map(function (t) { return "- " + t; }).join("\n");
+    var so = s.so ? "\n\nWhy it matters (The Tech Brief's take): " + stop(s.so) : "";
+    var head = news + "\n\n" + facts + so + "\n\n";
+    var src = urls.join("\n");
+    if (who === "builders") return "I'm a developer. Help me work out whether and how I could build with what this news is about.\n\n" + head +
+      "Please cover:\n1. The license, terms or pricing that apply, and what they let me do in a paid product. If the sources don't say, tell me where to check.\n" +
+      "2. What it would take to run or integrate: hardware, accounts, APIs and rough cost.\n3. Three project ideas that build on it.\n" +
+      "4. A step-by-step plan to get a first prototype running this weekend.\n5. Limits and risks I should test for.\n\n" +
+      "Check your answers against these sources and flag anything you can't confirm:\n" + src;
+    if (who === "business") return "I run a small business. Help me see if this news could save us time or money, or change how we work.\n\n" + head +
+      "Please:\n1. First ask me what my business does and wait for my answer. Then list 3 practical ways a business like mine could use this.\n" +
+      "2. Compare building or running something ourselves with buying a ready-made service: cost, privacy and effort.\n" +
+      "3. Outline a 30-day pilot with one clear success measure.\n4. List the risks, including how our data is handled and who we'd need to help us.\n\n" +
+      "Base your answer on these sources and say when you're guessing:\n" + src;
+    return "Explain this news to me like a smart friend who isn't technical.\n\n" + head +
+      "Please:\n1. Explain what this is in plain English, in 5 sentences or fewer.\n2. Explain any technical terms in everyday words.\n" +
+      "3. Give me 3 everyday ways this could show up in a regular person's life.\n4. Tell me what to be careful about.\n\n" +
+      "Use these sources and tell me if anything you say isn't in them:\n" + src;
+  }
+  var ask, askFrom;
+  function ensureAsk() {
+    if (ask) return;
+    ask = document.createElement("div");
+    ask.className = "tbp-wrap";
+    ask.innerHTML = '<div class="tbp-dim" data-aclose></div><div class="tbp-box" role="dialog" aria-modal="true" aria-labelledby="tbp-h" aria-describedby="tbp-d">' +
+      '<div class="tbp-grip" aria-hidden="true"></div><div class="tbp-top"><p class="tbp-aud" id="tbp-a"></p><button type="button" class="tbp-x" data-aclose aria-label="Close">\u2715</button></div>' +
+      '<h2 class="tbp-h" id="tbp-h"></h2><p class="tbp-d" id="tbp-d">Copy this prompt, then paste it into ChatGPT, Claude, Gemini or Copilot. It\u2019s free, and nothing is sent from this page.</p>' +
+      '<ol class="tbp-steps"><li><b>1</b>Copy</li><li><b>2</b>Open your AI</li><li><b>3</b>Paste and send</li></ol>' +
+      '<div class="tbp-prompt" tabindex="0" role="region" aria-label="Prompt text"></div>' +
+      '<button type="button" class="tbp-copy"><span>Copy prompt</span></button><p class="tbp-hint" role="status" aria-live="polite"></p>' +
+      '<p class="tbp-fn">AI can be wrong. Check the linked sources.</p></div>';
+    document.body.appendChild(ask);
+    ask.addEventListener("click", function (ev) {
+      if (ev.target.closest("[data-aclose]")) return closeAsk();
+      if (ev.target.closest(".tbp-copy")) return copyAsk();
+    });
+    var box = ask.querySelector(".tbp-box"), grip = ask.querySelector(".tbp-grip"), y0 = null, dy = 0;
+    grip.addEventListener("pointerdown", function (ev) { y0 = ev.clientY; dy = 0; grip.setPointerCapture(ev.pointerId); box.style.transition = "none"; });
+    grip.addEventListener("pointermove", function (ev) { if (y0 == null) return; dy = Math.max(0, ev.clientY - y0); box.style.transform = "translateY(" + dy + "px)"; });
+    function end() { if (y0 == null) return; y0 = null; box.style.transition = ""; if (dy > 90) closeAsk(); else box.style.transform = ""; }
+    grip.addEventListener("pointerup", end); grip.addEventListener("pointercancel", end);
+  }
+  function openAsk(s, who, btn) {
+    var a = AUD.filter(function (k) { return k[0] === who; })[0];
+    if (!s || !a) return;
+    ensureAsk(); askFrom = btn;
+    ask._text = buildPrompt(s, who);
+    ask.querySelector("#tbp-a").textContent = a[1];
+    ask.querySelector("#tbp-h").textContent = a[2];
+    var pr = ask.querySelector(".tbp-prompt"); pr.textContent = ask._text; pr.scrollTop = 0;
+    resetAsk();
+    var box = ask.querySelector(".tbp-box"); box.style.transform = ""; box.scrollTop = 0;
+    ask.classList.add("is-on");
+    requestAnimationFrame(function () { ask.classList.add("is-shown"); ask.querySelector(".tbp-copy").focus({ preventScroll: true }); });
+  }
+  function resetAsk() {
+    var b = ask.querySelector(".tbp-copy"); clearTimeout(b._t);
+    b.firstChild.textContent = "Copy prompt"; b.classList.remove("is-done"); ask.querySelector(".tbp-hint").textContent = "";
+  }
+  function closeAsk(quiet) {
+    if (!ask || !ask.classList.contains("is-on")) return;
+    ask.classList.remove("is-shown");
+    var sel = getSelection && getSelection(); if (sel && ask.contains(sel.anchorNode)) sel.removeAllRanges();
+    setTimeout(function () { if (!ask.classList.contains("is-shown")) ask.classList.remove("is-on"); }, REDUCED ? 0 : 220);
+    if (!quiet && askFrom && askFrom.focus) askFrom.focus({ preventScroll: true });
+  }
+  function copyAsk() {
+    var b = ask.querySelector(".tbp-copy"), hint = ask.querySelector(".tbp-hint"), t = ask._text || "";
+    function done() {
+      hint.textContent = "Prompt copied. Paste it into your AI chat.";
+      b.firstChild.textContent = "Copied \u2713"; b.classList.add("is-done");
+      clearTimeout(b._t); b._t = setTimeout(function () { b.firstChild.textContent = "Copy prompt"; b.classList.remove("is-done"); }, 2000);
+    }
+    function fail() {
+      var pr = ask.querySelector(".tbp-prompt"), r = document.createRange(); r.selectNodeContents(pr);
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+      hint.textContent = touch ? "Press and hold to copy" : "The prompt is selected. Press Ctrl+C (\u2318C on a Mac) to copy.";
+    }
+    function legacy() {
+      var a = document.createElement("textarea"), ok = false; a.value = t; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.top = "0"; a.style.opacity = "0";
+      ask.appendChild(a); a.select();
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      a.remove(); b.focus({ preventScroll: true }); ok ? done() : fail();
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, legacy); else legacy();
   }
 
   // ---------------------------------------------------------------- connections layer
@@ -782,6 +907,6 @@
       new MutationObserver(function () { var s = document.getElementById("today"); if (s && s.firstChild !== host0) s.insertBefore(host0, s.firstChild); }).observe(host0.parentNode, { childList: true });
     }
   }
-  window.TBDash = { render: render, layoutGraph: function () { if (layer) layoutGraph(layer._api); }, graph: function () { return layer && layer._graph; }, openGraph: function () { if (window.TBDash.api) openGraph(window.TBDash.api); }, openStory: function (id) { if (window.TBDash.api) openStory(window.TBDash.api, id); }, openPlay: function (id) { if (window.TBDash.api) openPlay(window.TBDash.api, id); }, close: function () { closeStory(); closeGraph(); } };
+  window.TBDash = { render: render, layoutGraph: function () { if (layer) layoutGraph(layer._api); }, graph: function () { return layer && layer._graph; }, openGraph: function () { if (window.TBDash.api) openGraph(window.TBDash.api); }, openStory: function (id) { if (window.TBDash.api) openStory(window.TBDash.api, id); }, openPlay: function (id) { if (window.TBDash.api) openPlay(window.TBDash.api, id); }, prompt: buildPrompt, close: function () { closeAsk(true); closeStory(); closeGraph(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
