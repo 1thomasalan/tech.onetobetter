@@ -4,6 +4,7 @@
    - per-issue pages (/brief/<date>/): same JSON, standalone shell;
    - the one-page PDF (brief/dash_brief.py): mode "print", fixed US-letter page.
    Data: issues/<date>.json "dash" (schema in RUNBOOK.md, "Dashboard format"). Nothing renders without its source link.
+   REMIX format (2026-12-05): renderRemix() when dash.format === "remix" or dash.opener; older issues keep render().
    Connections graph: force layout with label-box collision, computed here (never hand-placed). */
 (function () {
   "use strict";
@@ -47,9 +48,235 @@
     return "";
   }
 
+  // ================================================================ REMIX format (Alan approved the mockup 2026-12-05, live from Issue 52)
+  // Used when dash.format === "remix" or dash.opener is present; older issues keep render() above.
+  // Order: masthead, opening visual (pipeline | race | scale | map), 3 story cards with "Why it matters" chips, one sourced chart,
+  // Build this weekend, Quick hits (Shipped / Trending repos / AI at work with play drawers), Watched, Five-minute win + Opportunity gap, footer.
+  // Every block is optional and skipped when its field is absent. Classes .tbr-* (scoped; never .x-*, which the Library page uses).
+  function numParts(s) {
+    var m = /^([^\d]*?)(\d[\d,]*(?:\.\d+)?)(.*)$/.exec(String(s == null ? "" : s));
+    if (!m) return null;
+    var raw = m[2], n = parseFloat(raw.replace(/,/g, ""));
+    if (isNaN(n)) return null;
+    return { pre: m[1], n: n, dec: (raw.split(".")[1] || "").length, suf: m[3], comma: raw.indexOf(",") >= 0 };
+  }
+  function cnt(s, cls) { return '<span class="tbr-n' + (cls ? " " + cls : "") + '" data-n="' + esc(s) + '">' + esc(s) + "</span>"; }
+  function emph(t) { return esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
+  function lnk(s, cls) { return s && s.url ? '<a class="' + (cls || "tbr-link") + '" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label || host(s.url)) + "</a>" : ""; }
+  var ICON = {
+    chip: '<rect x="6" y="12" width="22" height="22" rx="2"/><path d="M2 17h4M2 23h4M2 29h4M28 17h4M28 23h4M28 29h4M11 8v4M17 8v4M23 8v4M11 34v4M17 34v4M23 34v4"/><path d="M12.5 18.5h9L17 27.5z" stroke-width=".9"/><circle cx="12.5" cy="18.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="21.5" cy="18.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17" cy="27.5" r="1.4" fill="currentColor" stroke="none"/><rect class="tbr-ov__acc" x="36" y="27" width="9" height="8" rx="1.2"/><path class="tbr-ov__acc tbr-ov__shackle" d="M38 27v-3.5a2.5 2.5 0 0 1 5 0V27"/>',
+    servers: '<rect x="10" y="5" width="28" height="10" rx="1.5"/><rect x="10" y="17" width="28" height="10" rx="1.5"/><rect x="10" y="29" width="28" height="10" rx="1.5"/><path d="M22 10h11M22 22h11M22 34h11"/><circle class="tbr-ov__led" style="--i:0" cx="15" cy="10" r="1.8"/><circle class="tbr-ov__led" style="--i:1" cx="15" cy="22" r="1.8"/><circle class="tbr-ov__led" style="--i:2" cx="15" cy="34" r="1.8"/>',
+    shield: '<path class="tbr-ov__ghost" d="M24 4L36 8.5V20c0 8-5.5 13.5-12 16-6.5-2.5-12-8-12-16V8.5Z"/><g class="tbr-ov__shield"><path class="tbr-ov__draw" pathLength="1" d="M24 4L36 8.5V20c0 8-5.5 13.5-12 16-6.5-2.5-12-8-12-16V8.5Z"/><path class="tbr-ov__acc tbr-ov__check tbr-ov__draw" pathLength="1" d="M18.5 20.5l4 4 7.5-8"/></g>',
+    code: '<rect x="5" y="7" width="38" height="30" rx="2"/><path d="M5 14h38"/><path class="tbr-ov__acc" d="M18 21l-5 4.5 5 4.5M30 21l5 4.5-5 4.5M26 19l-4 13"/>',
+    chart: '<path d="M6 38h36M6 38V6"/><rect x="11" y="26" width="6" height="12"/><rect x="21" y="19" width="6" height="19"/><rect class="tbr-ov__acc" x="31" y="10" width="6" height="28"/>',
+    globe: '<circle cx="24" cy="22" r="16"/><path d="M8 22h32M24 6c5 5 5 27 0 32M24 6c-5 5-5 27 0 32"/><circle class="tbr-ov__led" style="--i:0" cx="31" cy="15" r="2"/>',
+    people: '<circle cx="17" cy="15" r="5"/><path d="M8 36c0-6 4-10 9-10s9 4 9 10"/><circle class="tbr-ov__acc" cx="32" cy="17" r="4"/><path class="tbr-ov__acc" d="M27 36c0-5 2-8 5-8s7 3 7 8"/>',
+    bolt: '<path d="M26 4L12 25h10l-3 15 15-22H24z"/>',
+    robot: '<rect x="11" y="13" width="26" height="20" rx="3"/><path d="M24 6v7M17 33v5M31 33v5"/><circle class="tbr-ov__led" style="--i:0" cx="19" cy="22" r="2"/><circle class="tbr-ov__led" style="--i:1" cx="29" cy="22" r="2"/><path d="M19 28h10"/>',
+    doc: '<path d="M12 4h17l8 8v28H12z"/><path d="M29 4v8h8"/><path class="tbr-ov__acc" d="M17 20h14M17 26h14M17 32h9"/>'
+  };
+  function icon(k) { return '<svg viewBox="0 0 48 44" aria-hidden="true">' + (ICON[k] || ICON.doc) + "</svg>"; }
+  function pipe(d, o) {
+    return '<span class="tbr-ov__pipe" style="--d:' + d + 's" aria-hidden="true"><svg><line class="tbr-ov__base" x1="0" y1="22" x2="100%" y2="22"/><line class="tbr-ov__fill" pathLength="100" x1="0" y1="22" x2="100%" y2="22"/></svg>' +
+      '<i class="tbr-ov__dot" style="--o:' + o + 's"></i><i class="tbr-ov__dot tbr-ov__dot--s" style="--o:' + (o + 1.3).toFixed(1) + 's">$</i></span>';
+  }
+  function opener(O, D) {
+    if (!O || !O.type) return "";
+    var h = "", t = O.type, note = O.note ? '<p class="tbr-ov-note">' + esc(O.note) + (O.note_more ? '<span class="tbr-ov-note__more">' + esc(O.note_more) + "</span>" : "") + "</p>" : "";
+    var href = function (id) { return id ? ' href="#tb-story-' + esc(id) + '"' : ""; };
+    if (t === "pipeline") {
+      var st = O.stations || [];
+      h += '<div class="tbr-ov tbr-ov--pipe" role="group" aria-label="' + esc(O.aria || "") + '">';
+      h += '<div class="tbr-ov__src" aria-hidden="true"><svg class="tbr-ov__coin" viewBox="0 0 48 44"><circle cx="24" cy="22" r="11"/><text x="24" y="26.5" text-anchor="middle">$</text></svg><span class="tbr-ov__tag">' + esc(O.source || "") + "</span></div>";
+      st.forEach(function (s, i) {
+        var dp = (0.8 + 0.9 * i).toFixed(1), ds = (1.6 + 0.9 * i).toFixed(1);
+        h += pipe(dp, i * 0.4);
+        h += '<a class="tbr-ov__st"' + href(s.story) + ' style="--d:' + ds + 's" data-at="' + ds + '">' + icon(s.icon) +
+          '<span class="tbr-ov__txt"><span class="tbr-ov__k">' + esc(s.k || "") + '</span><span class="tbr-ov__lab">' + esc(s.lab) + '</span><span class="tbr-ov__cap">' + (s.nm ? '<span class="tbr-ov__nm">' + esc(s.nm) + " \u00b7 </span>" : "") + cnt(s.n, "tbr-ov__num") + esc(s.after || "") + "</span></span></a>";
+      });
+      return h + "</div>" + note;
+    }
+    if (t === "race") {
+      var mx = O.max || Math.max.apply(null, (O.rows || []).map(function (r) { return r.v; }).concat([1]));
+      h += '<div class="tbr-ov tbr-ov--race" role="group" aria-label="' + esc(O.aria || "") + '">' + (O.label ? '<p class="tbr-label">' + esc(O.label) + "</p>" : "") +
+        (O.rows || []).map(function (r, i) {
+          return '<a class="tbr-race' + (r.hot ? " is-hot" : "") + '"' + href(r.story) + ' style="--d:' + (0.4 + i * 0.25).toFixed(2) + 's;--w:' + Math.max(3, Math.round(r.v / mx * 100)) + '%"><span class="tbr-race__l">' + esc(r.l) + '</span><span class="tbr-race__t"><i></i></span><b>' + cnt(r.n) + "</b></a>";
+        }).join("") + "</div>";
+      return h + note;
+    }
+    if (t === "scale") {
+      var it = O.items || [], mv = Math.max.apply(null, it.map(function (r) { return r.v; }).concat([1]));
+      h += '<div class="tbr-ov tbr-ov--scale" role="group" aria-label="' + esc(O.aria || "") + '">' + it.map(function (r, i) {
+        var sz = Math.max(14, Math.round(Math.sqrt(r.v / mv) * 120));
+        return '<a class="tbr-scale' + (i === it.length - 1 ? " is-hot" : "") + '"' + href(r.story) + ' style="--d:' + (0.4 + i * 0.35).toFixed(2) + 's;--s:' + sz + 'px"><span class="tbr-scale__sq" aria-hidden="true"></span><b>' + cnt(r.n) + '</b><span class="tbr-scale__l">' + esc(r.l) + "</span></a>";
+      }).join("") + "</div>";
+      return h + note;
+    }
+    if (t === "map") {
+      var pins = (O.items || []).slice().sort(function (a, b) { return a.lng - b.lng; });
+      h += '<div class="tbr-ov tbr-ov--map" role="group" aria-label="' + esc(O.aria || "") + '"><span class="tbr-map__line" aria-hidden="true"></span><span class="tbr-map__ends" aria-hidden="true"><span>West</span><span>East</span></span>' + pins.map(function (p, i) {
+        var x = Math.max(4, Math.min(96, Math.round((p.lng + 180) / 360 * 100)));
+        return '<a class="tbr-pin' + (i % 2 ? " is-low" : "") + '"' + href(p.story) + ' style="--x:' + x + '%;--d:' + (0.4 + i * 0.3).toFixed(2) + 's"><i aria-hidden="true"></i><span><b>' + esc(p.place) + "</b>" + (p.n ? " " + cnt(p.n) : "") + "<small>" + esc(p.l || "") + "</small></span></a>";
+      }).join("") + "</div>";
+      return h + note;
+    }
+    return "";
+  }
+  function renderRemix(root, M, opts) {
+    var D = M.dash, print = opts.mode === "print", BL = D.bottom_line || {};
+    var S = D.stories || [], h = "";
+    if (!print) h += '<div class="tbr-progress" aria-hidden="true"></div>';
+    h += '<header class="tbr-mast"><div class="tbr-mast__bar"><p class="tbr-word tbd-wm"><a href="' + esc(opts.home || "./") + '">The Tech Brief</a></p>' +
+      '<span class="tbr-date"><span class="tbr-live" aria-hidden="true"></span>' + esc(M.date_label || M.date) + " \u00b7 Issue " + esc(M.issue_no) + ' <span class="tbr-read">' + esc(D.read || "60-second read") + "</span></span></div>";
+    h += '<p class="tbr-title tbr-rv">' + esc(D.title) + "</p>";
+    var head = BL.head ? emph(BL.head) : esc(D.title);
+    h += '<h1 class="tbr-bottom tbr-rv" style="--d:.1s">' + head + "</h1>";
+    h += '<p class="tbr-dek tbr-rv" style="--d:.2s">' + (BL.dek ? esc(BL.dek) : (BL.html || "")) + "</p>";
+    h += opener(D.opener, D) + "</header>";
+    // stories
+    if (S.length) {
+      h += '<section class="tbr-sec" id="tb-top-stories" aria-labelledby="tbr-h-st"><div class="tbr-sec__head"><h2 id="tbr-h-st">Top stories</h2><span class="tbr-label">' + (S.length === 3 ? "Three things worth knowing" : "Worth knowing") + '</span></div><div class="tbr-stories">';
+      S.forEach(function (s, i) {
+        var big = s.big || {}, stat = s.stat || { n: big.n, l: big.s || big.l }, longStat = !s.img && (stat.l || "").length > 60;
+        h += '<article class="tbr-card tbr-rv' + (s.img ? "" : " is-type") + (longStat ? " is-longstat" : "") + '" id="tb-story-' + esc(s.id) + '" data-story="' + esc(s.id) + '" style="--d:' + (i * 0.12).toFixed(2) + 's">';
+        h += '<div class="tbr-card__media">' + (s.img ? '<img src="' + esc(s.img) + '" alt="' + esc(s.head) + '" loading="' + (print ? "eager" : "lazy") + '" decoding="async" onerror="this.parentNode.classList.add(\'is-missing\');this.remove()" />'
+          : '<div class="tbr-type"><span class="tbr-label">' + esc(big.k || "The number") + "</span><b>" + cnt(big.n) + "</b><i></i></div>") + "</div>";
+        h += '<div class="tbr-card__body"><p class="tbr-label tbr-label--red">' + esc(s.tag) + "</p><h3>" + nobr(s.head) + "</h3>";
+        h += '<p class="tbr-big">' + cnt(stat.n) + "<small>" + esc(stat.l || "") + "</small></p>";
+        var sum = s.sum || (s.stat ? "" : s.dek);
+        if (sum) h += '<p class="tbr-sum">' + nobr(sum) + "</p>";
+        if (s.why) {
+          h += '<div class="tbr-why"><p class="tbr-label">Why it matters to you</p>' +
+            [["everyone", "Everyone"], ["builders", "Builders"], ["business", "Business"]].filter(function (k) { return s.why[k[0]]; }).map(function (k) { return '<p class="tbr-chip"><b>' + k[1] + "</b><span>" + nobr(s.why[k[0]]) + "</span></p>"; }).join("") + "</div>";
+        }
+        h += '<div class="tbr-src">' + (s.sources || []).map(function (x) { return lnk(x, "tbr-srcl"); }).join("") +
+          (print ? "" : '<button type="button" class="tbr-more" data-open="' + esc(s.id) + '" aria-haspopup="dialog">Details<span class="tbd-vh"> on ' + esc(s.head) + "</span></button>") + "</div></div></article>";
+      });
+      h += "</div></section>";
+    }
+    var hA = h; h = "";
+    // chart
+    var C = D.chart;
+    if (C && C.rows && C.rows.length && C.sources && C.sources.length) {
+      var cmx = C.max || Math.max.apply(null, C.rows.map(function (r) { return r.v; }));
+      h += '<section class="tbr-sec tbr-sec--chart" id="tb-chart" aria-labelledby="tbr-h-ch"><div class="tbr-sec__head"><h2 id="tbr-h-ch">' + esc(C.title) + '</h2><span class="tbr-label">' + esc(C.kick || "One chart") + "</span></div>" +
+        '<div class="tbr-chart" role="img" aria-label="' + esc(C.aria || C.title) + '">' + C.rows.map(function (r, i) {
+          return '<div class="tbr-bar' + (r.hot ? " is-hi" : "") + '"><div class="tbr-bar__top"><span>' + esc(r.l) + "</span><b>" + cnt(r.t) + '</b></div><div class="tbr-bar__track"><div class="tbr-bar__fill" style="--w:' + (Math.round(r.v / cmx * 1000) / 10) + "%;--d:" + (i * 0.2).toFixed(1) + 's"></div></div></div>';
+        }).join("") + "</div>" +
+        (C.take ? '<p class="tbr-take tbr-rv">' + esc(C.take) + "</p>" : "") +
+        '<p class="tbr-note">' + esc(C.unit || "") + " Source" + (C.sources.length > 1 ? "s" : "") + ": " + C.sources.map(function (x) { return lnk(x); }).join(" ") + "</p></section>";
+    }
+    var hC = h; h = "";
+    // build this weekend
+    var B = D.build;
+    if (B && B.a && B.b && B.result) {
+      var ing = function (x, c) { return '<div class="tbr-ing ' + c + '"><p class="tbr-label">' + esc(x.k) + "</p><p><b>" + esc(x.t) + "</b>" + esc(x.x) + (x.src ? ' <span class="tbr-ingsrc">' + lnk(x.src) + "</span>" : "") + "</p></div>"; };
+      h += '<section class="tbr-sec" id="tb-build" aria-labelledby="tbr-h-bd"><div class="tbr-sec__head"><h2 id="tbr-h-bd">' + esc(B.title) + '</h2><span class="tbr-label tbr-label--red">' + esc(B.kick || "Build this weekend") + "</span></div>" +
+        '<div class="tbr-build"><div class="tbr-merge">' + ing(B.a, "tbr-ing--a") + '<span class="tbr-op tbr-op--plus" aria-hidden="true">+</span>' + ing(B.b, "tbr-ing--b") + "</div>" +
+        '<div class="tbr-eqrow"><span class="tbr-op tbr-op--eq" aria-hidden="true">=</span></div><div class="tbr-result"><p class="tbr-label tbr-label--red">The result</p><h3>' + esc(B.result) + "</h3>" +
+        (B.flow && B.flow.length ? '<div class="tbr-flow" aria-label="How it works">' + B.flow.map(function (f) { return '<span class="tbr-step">' + esc(f) + "</span>"; }).join('<span class="tbr-arrow" aria-hidden="true">\u2192</span>') + "</div>" : "") +
+        (B.rows && B.rows.length ? '<div class="tbr-rows">' + B.rows.map(function (r) { return "<p><b>" + esc(r.k) + "</b><span>" + esc(r.x) + "</span></p>"; }).join("") + "</div>" : "") +
+        '</div><p class="tbr-note">' + esc(B.note || "Our idea, not a product.") + "</p></div></section>";
+    }
+    var hB = h; h = "";
+    // quick hits
+    function tile(x, rep) {
+      var img = x.img ? '<img src="' + esc(x.img) + '" alt="" loading="' + (print ? "eager" : "lazy") + '" decoding="async" onerror="this.remove()" />' : "";
+      var st = "";
+      if (x.s) { var m = /^([\d,.]+)\s*\u2605\s*(.*)$/.exec(x.s); st = '<span class="tbr-stars">' + (m ? "<b>" + cnt(m[1]) + "</b> stars " + esc(m[2]) : esc(x.s)) + (x.repeat ? ' <em class="tbd-rep">' + esc(x.repeat) + "</em>" : "") + "</span>"; }
+      var inner = img + "<div><strong>" + esc(x.t) + "</strong><span>" + nobr(x.d) + "</span>" + st + "</div>";
+      return x.src && x.src.url ? '<a class="tbr-tile" href="' + esc(x.src.url) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<div class="tbr-tile">' + inner + "</div>";
+    }
+    function work(x) {
+      var p = x.play, R = p && p.result, sub = "", h2 = "";
+      if (R && R.bars && R.bars.rows && R.bars.rows.length && !(print && R.n)) {
+        var rows = R.bars.rows.slice(0, 2), m0 = rows[0].v || 1;
+        h2 = '<div class="tbr-mini">' + rows.map(function (r) { return "<div>" + esc(r.l) + " \u00b7 <b>" + cnt(r.t) + '</b><i style="--w:' + Math.max(3, Math.round(r.v / m0 * 1000) / 10) + '%"></i></div>'; }).join("") + "</div>";
+        sub = (R.self_reported ? "Self-reported" : "Reported") + " \u00b7 ";
+      } else if (R && R.n) {
+        h2 = '<p class="tbr-hrs">' + cnt(R.n) + (print ? " <small>" + esc(R.l || "") + "</small>" : "") + "</p>";
+        sub = print ? "" : esc(R.l || "") + " \u00b7 ";
+      } else sub = nobr(x.d) + " \u00b7 ";
+      var btn = p && !print ? '<button type="button" class="pl-trybtn tbr-try" data-play-open="' + esc(x.id) + '" aria-haspopup="dialog">Try it \u2192<span class="tbd-vh">: ' + esc(x.t) + "</span></button>" : (p ? ' <span class="tbd-tryon">\u00b7 Try it online</span>' : "");
+      return '<div class="tbr-work' + (p && !print ? " is-play" : "") + '"' + (p && !print ? ' data-play="' + esc(x.id) + '"' : "") + "><p>" + esc(x.t) + "</p>" + h2 + '<p class="tbr-small">' + sub + lnk(x.src) + (print ? btn : "") + "</p>" + (print ? "" : btn) + "</div>";
+    }
+    var sh = D.shipped || [], rp = D.repos || [], bz = D.business || [];
+    if (sh.length || rp.length || bz.length) {
+      h += '<section class="tbr-sec" id="tb-tiles" aria-labelledby="tbr-h-qh"><div class="tbr-sec__head"><h2 id="tbr-h-qh">Quick hits</h2><span class="tbr-label">Shipped \u00b7 Repos \u00b7 At work</span></div><div class="tbr-tiles">' +
+        (sh.length ? '<div class="tbr-col"><h3 class="tbr-label">Shipped</h3>' + sh.map(function (x) { return tile(x); }).join("") + "</div>" : "") +
+        (rp.length ? '<div class="tbr-col"><h3 class="tbr-label">Trending repos</h3>' + rp.map(function (x) { return tile(x); }).join("") + "</div>" : "") +
+        (bz.length ? '<div class="tbr-col"><h3 class="tbr-label">AI at work</h3>' + bz.map(work).join("") + (D.business_note ? '<p class="tbr-small">' + esc(D.business_note) + "</p>" : "") + "</div>" : "") +
+        "</div></section>";
+    }
+    var hT = h; h = "";
+    // watched
+    var W = D.watched;
+    if (W && W.url) {
+      h += '<section class="tbr-sec" id="tb-watched" aria-labelledby="tbr-h-wt"><div class="tbr-sec__head"><h2 id="tbr-h-wt">Watched so you don\u2019t have to</h2><span class="tbr-label">60-second takeaway</span></div><div class="tbr-watch">' +
+        '<a class="tbr-thumb" href="' + esc(W.url) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(host(W.url).replace(/\.com$/, "") === "youtube" ? "YouTube" : host(W.url)) + ": " + esc(W.t) + '">' + (W.img ? '<img src="' + esc(W.img) + '" alt="" loading="' + (print ? "eager" : "lazy") + '" decoding="async" />' : "") + '<span class="tbr-play" aria-hidden="true"></span></a>' +
+        '<div class="tbr-rv" style="--d:.15s"><p class="tbr-label tbr-label--red">' + esc(W.kick || "Video") + "</p><h3>" + esc(W.t) + "</h3><p>" + esc(W.x) + '</p><p class="tbr-note">' + (W.by ? "From " + esc(W.by) + ". " : "") + lnk(W.src || { label: host(W.url), url: W.url }) + "</p></div></div></section>";
+    }
+    var hW = h; h = "";
+    // five-minute win + opportunity gap
+    var WN = D.win || (D.one ? { t: D.one.t, x: D.one.x } : null), G = D.gap;
+    if (WN || G) {
+      h += '<section class="tbr-sec tbr-sec--act" id="tb-act" aria-label="Five-minute win and opportunity gap"><div class="tbr-duo' + (WN && G ? "" : " is-one") + '">' +
+        (WN ? '<div class="tbr-win"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg><div><p class="tbr-label tbr-label--red">Five-minute win</p><p><b>' + esc(WN.t) + "</b>" + esc(WN.x) + "</p></div></div>" : "") +
+        (G ? '<div class="tbr-gap tbr-rv" style="--d:.15s"><p class="tbr-label">Opportunity gap</p><p>' + (G.n ? "<b>" + cnt(G.n) + "</b> " : "") + esc(G.x) + '</p><p class="tbr-gapline">' + esc(G.gap) + '</p><div class="tbr-src">' + lnk(G.src, "tbr-srcl") + "</div></div>" : "") + "</div></section>";
+    }
+    var hX = h;
+    h = print ? hA + '<div class="tbr-pr2">' + hC + hB + "</div>" + hT + '<div class="tbr-pr3">' + hW + hX + "</div>" : hA + hC + hB + hT + hW + hX;
+    h += '<footer class="tbr-foot"><p>AI-assisted summaries. Always check the linked sources.</p><p><strong>A One to Better project</strong>' + (print ? " \u00b7 tech.onetobetter.com" : "") + "</p>" +
+      (print ? "" : '<p class="tbr-foot__tools"><button type="button" class="tbr-fbtn" data-tbd="graph" aria-haspopup="dialog">Connections map</button>' + (opts.permalink ? '<a class="tbr-fbtn" href="' + esc(opts.permalink) + '">Permalink</a>' : "") + "</p>") + "</footer>";
+    root.innerHTML = h;
+    root.classList.add("tbd", "tbr", print ? "tbr--print" : "tbr--web");
+    var api = { root: root, M: M, D: D, print: print };
+    root._tbd = api;
+    if (!print) { wire(api); remixMotion(root); }
+    return api;
+  }
+  function remixMotion(root) {
+    var bar = root.querySelector(".tbr-progress");
+    if (bar) {
+      var prog = function () { var e = document.documentElement, m = e.scrollHeight - e.clientHeight; bar.style.transform = "scaleX(" + (m > 0 ? Math.min(1, (window.scrollY || e.scrollTop) / m) : 0) + ")"; };
+      addEventListener("scroll", prog, { passive: true }); addEventListener("resize", prog); prog();
+    }
+    var nums = [].slice.call(root.querySelectorAll(".tbr-n"));
+    var parts = [].slice.call(root.querySelectorAll(".tbr-rv, .tbr-why, .tbr-type, .tbr-chart, .tbr-build, .tbr-mini, .tbr-win, .tbr-card"));
+    if (REDUCED || !("IntersectionObserver" in window)) { parts.forEach(function (e) { e.classList.add("is-in"); }); return; }
+    root.classList.add("tbr-anim");
+    function fmt(p, v) { var s = p.dec ? v.toFixed(p.dec) : String(Math.round(v)); if (p.comma) s = Number(s).toLocaleString("en-US", { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }); return p.pre + s + p.suf; }
+    function count(el, dur) {
+      if (el._done) return; el._done = 1;
+      var fin = el.getAttribute("data-n"), p = numParts(fin);
+      if (!p) return;
+      var t0 = null; dur = dur || 1400;
+      function step(t) { if (!t0) t0 = t; var k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(p, p.n * e); if (k < 1) requestAnimationFrame(step); else el.textContent = fin; }
+      requestAnimationFrame(step);
+    }
+    nums.forEach(function (el) { var p = numParts(el.getAttribute("data-n")); if (p) el.textContent = fmt(p, 0); });
+    // opening visual: counters start when each station lights up
+    [].forEach.call(root.querySelectorAll(".tbr-ov__st"), function (st) { var at = parseFloat(st.getAttribute("data-at")) || 0, n = st.querySelector(".tbr-n"); if (n) setTimeout(function () { count(n, 1100); }, at * 1000); });
+    [].forEach.call(root.querySelectorAll(".tbr-ov .tbr-n"), function (n) { if (!n.closest(".tbr-ov__st")) setTimeout(function () { count(n, 1100); }, 500); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in"); io.unobserve(e.target);
+        [].forEach.call(e.target.querySelectorAll(".tbr-n"), function (n) { if (!n.closest(".tbr-ov")) count(n); });
+      });
+    }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
+    parts.forEach(function (e) { io.observe(e); });
+    [].forEach.call(root.querySelectorAll(".tbr-sec"), function (s) { io.observe(s); });
+    // safety net: everything visible after 6s even if an observer never fires
+    setTimeout(function () {
+      parts.forEach(function (e) { if (e.getBoundingClientRect().top < innerHeight) { e.classList.add("is-in"); [].forEach.call(e.querySelectorAll(".tbr-n"), function (n) { if (!n._done) { n._done = 1; n.textContent = n.getAttribute("data-n"); } }); } });
+    }, 6000);
+  }
+
   // ---------------------------------------------------------------- page
   function render(root, M, opts) {
     opts = opts || {};
+    if (M.dash && (M.dash.format === "remix" || M.dash.opener)) return renderRemix(root, M, opts);
     var D = M.dash, print = opts.mode === "print";
     var C = D.connections || {}, nCo = (C.companies || []).length, nCt = (C.countries || []).length, nP = (C.people || []).length;
     var counts = nCo + " companies \u00b7 " + nCt + " countries \u00b7 " + nP + (nP === 1 ? " person" : " people");
@@ -188,7 +415,8 @@
       if (g) { openGraph(api); return; }
       var o = t.closest("[data-open]");
       if (o) { openStory(api, o.getAttribute("data-open")); return; }
-      var c = t.closest(".tbd-card");
+      if (t.closest("button")) return;
+      var c = t.closest(".tbd-card, .tbr-card");
       if (c) openStory(api, c.getAttribute("data-story"));
     });
     document.addEventListener("keydown", function (ev) {
@@ -230,11 +458,12 @@
       '<div class="tbd-tart"><b>' + esc(s.big.n) + "</b><span>" + esc(s.big.l) + "</span></div>" +
       "<p>" + nobr(s.dek) + " " + esc(s.more || "") + "</p>" +
       '<h3 class="tbd-dsec">The numbers</h3>' + viz(s, true) +
-      '<h3 class="tbd-dsec">Pillars it touches</h3><div class="tbd-ptags">' + (s.pillars || []).map(function (p) { return '<div class="tbd-ptag">' + esc(p.k) + "<span>" + esc(p.why) + "</span></div>"; }).join("") + "</div>" +
+      (s.why ? '<h3 class="tbd-dsec">Why it matters to you</h3><div class="tbd-ptags tbr-dwhy">' + [["everyone", "Everyone"], ["builders", "Builders"], ["business", "Business"]].filter(function (k) { return s.why[k[0]]; }).map(function (k) { return '<div class="tbd-ptag">' + k[1] + "<span>" + esc(s.why[k[0]]) + "</span></div>"; }).join("") + "</div>"
+        : (s.pillars && s.pillars.length && !(D.format === "remix" || D.opener) ? '<h3 class="tbd-dsec">Pillars it touches</h3><div class="tbd-ptags">' + s.pillars.map(function (p) { return '<div class="tbd-ptag">' + esc(p.k) + "<span>" + esc(p.why) + "</span></div>"; }).join("") + "</div>" : "")) +
       '<h3 class="tbd-dsec">Who\u2019s involved</h3><div>' + cos.map(function (c) { return '<span class="tbd-tagc">' + esc(c.name) + "</span>"; }).join("") + ctry.map(function (c) { return '<span class="tbd-tagc is-ctry">' + esc(c) + "</span>"; }).join("") + "</div>" +
       '<h3 class="tbd-dsec">So what</h3><p>' + esc(s.so) + "</p>" +
       '<h3 class="tbd-dsec">Sources</h3><div class="tbd-slist">' + (s.sources || []).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">\u2197 ' + esc(x.label) + " <span>" + esc(x.url.replace(/^https?:\/\//, "").slice(0, 60)) + (x.url.length > 68 ? "\u2026" : "") + "</span></a>"; }).join("") + "</div>";
-    [].forEach.call(api.root.querySelectorAll(".tbd-card"), function (c) { c.classList.toggle("is-sel", c.getAttribute("data-story") === id); });
+    [].forEach.call(api.root.querySelectorAll(".tbd-card, .tbr-card"), function (c) { c.classList.toggle("is-sel", c.getAttribute("data-story") === id); });
     drawer.classList.add("is-on"); lockScroll(true);
     var d = drawer.querySelector(".tbd-drawer"); d.style.transform = ""; d.scrollTop = 0;
     requestAnimationFrame(function () { drawer.classList.add("is-shown"); drawer.querySelector(".tbd-x").focus(); });
@@ -308,8 +537,8 @@
     drawer._api = api; drawer._play = x;
     drawer.classList.add("pl-wrap");
     drawer.querySelector(".tbd-dbody").innerHTML = playHtml(D, x);
-    [].forEach.call(document.querySelectorAll(".tbd-card.is-sel"), function (c) { c.classList.remove("is-sel"); });
-    [].forEach.call(api.root.querySelectorAll(".tbd-it[data-play]"), function (e) { e.classList.toggle("is-sel", e.getAttribute("data-play") === id); });
+    [].forEach.call(document.querySelectorAll(".tbd-card.is-sel, .tbr-card.is-sel"), function (c) { c.classList.remove("is-sel"); });
+    [].forEach.call(api.root.querySelectorAll(".tbd-it[data-play], .tbr-work[data-play]"), function (e) { e.classList.toggle("is-sel", e.getAttribute("data-play") === id); });
     drawer.classList.add("is-on"); lockScroll(true);
     var d = drawer.querySelector(".tbd-drawer"); d.style.transform = ""; d.scrollTop = 0;
     requestAnimationFrame(function () { drawer.classList.add("is-shown"); drawer.querySelector(".tbd-x").focus({ preventScroll: true }); });
@@ -340,10 +569,10 @@
   function closeStory() {
     if (!drawer) return;
     drawer.classList.remove("is-shown");
-    [].forEach.call(document.querySelectorAll(".tbd-it.is-sel"), function (e) { e.classList.remove("is-sel"); });
+    [].forEach.call(document.querySelectorAll(".tbd-it.is-sel, .tbr-work.is-sel"), function (e) { e.classList.remove("is-sel"); });
     if (/^#play-/.test(location.hash) && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     setTimeout(function () { drawer.classList.remove("is-on"); if (!(layer && layer.classList.contains("is-on"))) lockScroll(false); }, REDUCED ? 0 : 260);
-    [].forEach.call(document.querySelectorAll(".tbd-card.is-sel"), function (c) { c.classList.remove("is-sel"); });
+    [].forEach.call(document.querySelectorAll(".tbd-card.is-sel, .tbr-card.is-sel"), function (c) { c.classList.remove("is-sel"); });
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function dragToClose(el) {
