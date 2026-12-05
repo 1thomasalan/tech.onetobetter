@@ -1130,3 +1130,7 @@ a.tbr-tile:hover strong { color: var(--red) }
 @media (max-width: 600px) { .tbr-ov__src { min-width: 0; width: 8px } .tbr-word a { margin: -12px 0 } }
 .tbr--print .tbr-ov__src { min-width: 0 }
 .tbr--print .tbr-word a { min-height: 0; margin: 0 }
+/* remix round 2: chart/mini tracks visible on the phone app's tinted background */
+.tbr-bar__track, .tbr-mini i, .tbr-race__t { background: #e9e9e9 }
+html[data-theme="dark"] .tbr-bar__track, html[data-theme="dark"] .tbr-mini i, html[data-theme="dark"] .tbr-race__t { background: #2a2a2e }
+.tbr--print .tbr-bar__track, .tbr--print .tbr-mini i { background: #eeeeee }

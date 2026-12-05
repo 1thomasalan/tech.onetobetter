@@ -1,6 +1,6 @@
 # The Tech Brief
 
-> A daily technology brief by One to Better: three stories on AI products, tools and AI at work, what shipped, trending GitHub repos, and a pulse of five pillars (AI, robotics, advanced manufacturing, biotechnology, energy) with semiconductors as the foundation. Every item links to its source. Curated and checked with AI; check the sources on anything important.
+> A daily technology brief by One to Better: three stories on AI products, tools and AI at work (with why each matters to everyone, builders and business), one sourced chart, a weekend build idea, what shipped, trending GitHub repos and a five-minute win. Every item links to its source. Curated and checked with AI; check the sources on anything important.
 
 ## Latest issues
 - [Issue 52, Saturday, December 5, 2026: Open Qwen4, then billions to AI plumbing](https://tech.onetobetter.com/brief/2026-12-05/)
