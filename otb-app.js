@@ -285,12 +285,14 @@
     var thumbs = top.map(imgOf).filter(Boolean).slice(0, 3);
     var disc = document.querySelector(".x-disclaim");
     var dtext = disc ? str(disc.textContent) : "Curated and checked with AI. AI can make mistakes, so check the sources on anything important.";
+    // 2026-12-05: when the dashboard/remix owns Today (#brief-dash), its headline is the page's one H1; this hidden hero heading drops to H2
+    var hTag = document.getElementById("brief-dash") ? "h2" : "h1";
     var h = '<div class="otbm-dl"><p class="otba-date">' + esc(date) + (str(row.Issue) ? " \u00b7 Issue " + esc(row.Issue) : "") + "</p>" +
       '<button type="button" class="otbm-pill" aria-expanded="false" aria-controls="otbm-disc"><i aria-hidden="true"></i>AI-curated</button></div>' +
       '<p class="otbm-disc" id="otbm-disc" hidden>' + esc(dtext) + "</p>" +
       '<div class="otbm-blc"><div class="otbm-ebrow"><p class="otba-k">The bottom line</p>' +
       (thumbs.length ? '<span class="otbm-trio" aria-hidden="true">' + thumbs.map(function (u) { return img(u, ""); }).join("") + "</span>" : "") + "</div>" +
-      '<h1 class="otba-h1 otbm-h1">' + esc(h1) + "</h1>" + (dek ? '<p class="otbm-dek">' + esc(dek) + "</p>" : "") +
+      '<' + hTag + ' class="otba-h1 otbm-h1">' + esc(h1) + "</" + hTag + ">" + (dek ? '<p class="otbm-dek">' + esc(dek) + "</p>" : "") +
       '<div class="otbm-ctas">' + (a ? '<button type="button" class="otbm-listen" data-otbm="listen"><svg viewBox="0 0 10 12" width="12" height="12" aria-hidden="true"><path d="M0 0l10 6-10 6z" fill="currentColor"/></svg>Listen' + (mins(a.sec) ? " \u00b7 " + mins(a.sec) : "") + "</button>" : "") +
       '<button type="button" class="otbm-read" data-otbm="read">Read in ' + readMin(d, r) + " min</button></div></div>";
     hero.innerHTML = h;

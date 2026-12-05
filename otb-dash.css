@@ -1193,3 +1193,19 @@ html[data-theme="dark"] .tbp-dim { background: rgba(0,0,0,.6) }
 @media print { .tbp-btn, .tbp-fn, .tbp-wrap { display: none !important } }
 /* dark: white text on #ef2b35 is under 4.5:1, so solid fills with white text use the light brand red; red text keeps #ef2b35 */
 html[data-theme="dark"] .tbp-copy:not(.is-done), html[data-theme="dark"] .tbp-steps b { background: #c81018; border-color: #c81018 }
+
+/* 2026-12-05 one brand line (Alan: the second "The Tech Brief" under the top bar wasted phone space).
+   Where the page's own top bar already shows the brand, hide the remix wordmark and pull the dateline up:
+   phone/tablet app on the homepage (html.x-app, <1024px: logo + THE TECH BRIEF) and the /brief/<date>/ pages
+   (.sh nav: "<- The Tech Brief Library"). Desktop homepage (nav has no brand) keeps the wordmark. The H1 stays the
+   bottom-line headline (one H1 per page). Print/PDF (.tbr--print) unchanged. */
+html.x-app .tbr-mast .tbr-word, .sh .tbr-mast .tbr-word { display: none }
+html.x-app .tbr-mast__bar, .sh .tbr-mast__bar { justify-content: flex-start }
+html.x-app .tbr-mast { padding-top: 10px }
+.sh .tbr-mast { padding-top: 8px }
+html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 22px }
+@media (max-width: 600px) {
+  html.x-app .tbr-mast { padding-top: 4px }
+  .sh .tbr-mast { padding-top: 0 }
+  html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 14px }
+}
