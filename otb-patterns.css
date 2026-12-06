@@ -1,0 +1,97 @@
+/* The Tech Brief: Patterns (formerly Explore), approved by Alan 2026-12-06. Uses the page's own tokens
+   (--x-ink, --x-line, --x-bg, --x-label, --x-red-rule) so the theme toggle, saved choice and system setting all apply. */
+
+/* Patterns is its own view: out of the long scroll ... */
+html.pt[data-pt-view="page"] :is(#patterns, #pt-bar, #arcs, #pulse, #star-race, #pillars, #map, #graph) { display: none !important; }
+/* ... and only Patterns (header + the open tab) while it is open */
+html.pt[data-pt-view="patterns"] .main > section:not(#patterns):not([data-pt-tab]) { display: none !important; }
+html.pt[data-pt-view="patterns"] .main > :is(hr, .x-divider, #brief-dash, .tbd, .tbr) { display: none !important; }
+html.pt[data-pt-tab="trends"] section[data-pt-tab]:not([data-pt-tab="trends"]),
+html.pt[data-pt-tab="companies"] section[data-pt-tab]:not([data-pt-tab="companies"]),
+html.pt[data-pt-tab="repos"] section[data-pt-tab]:not([data-pt-tab="repos"]),
+html.pt[data-pt-tab="connections"] section[data-pt-tab]:not([data-pt-tab="connections"]),
+html.pt[data-pt-tab="map"] section[data-pt-tab]:not([data-pt-tab="map"]) { display: none !important; }
+html.pt [data-pt-hide] { display: none !important; }
+/* Desktop: the in-page tab row replaces the chip row under the top nav */
+html.pt[data-pt-view="patterns"] .x-nav__sub { display: none !important; }
+html.pt[data-pt-view="patterns"] .x-nav__g[data-group="explore"] { color: var(--x-ink); }
+
+/* Header */
+.pt-head.section { border-top: 0; padding-bottom: 0; }
+.pt-head .pt-top { margin-bottom: 20px; }
+.pt-head h2.pt-title { margin: 0 0 6px; font: 700 clamp(30px, 4vw, 44px)/1.05 var(--sans, Helvetica, Arial, sans-serif); letter-spacing: -0.03em; max-width: none; }
+.pt-head .pt-intro { margin: 0; }
+
+/* Tab row: underline tabs, sticky under the top nav */
+.pt-bar {
+  position: sticky; top: var(--pt-top, 0px); z-index: 30;
+  background: var(--x-bg, #fff);
+  border-bottom: 1px solid var(--x-line);
+  margin: 0 calc(-1 * var(--pt-bleed, 0px));
+  padding: 0 var(--pt-bleed, 0px);
+}
+.pt-tabs { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pt-tabs::-webkit-scrollbar { display: none; }
+.pt-tab {
+  flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 2px;
+  font: 500 16px/1 var(--sans, Helvetica, Arial, sans-serif); letter-spacing: -0.005em;
+  color: var(--x-label); text-decoration: none; white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent; transition: color .15s, box-shadow .15s;
+}
+.pt-tab:hover { color: var(--x-ink); }
+.pt-tab[aria-selected="true"] { color: var(--x-ink); font-weight: 700; box-shadow: inset 0 -2px 0 #c81018; }
+:root[data-theme="dark"] .pt-tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 #ef2b35; }
+.pt-tab:focus-visible { outline: 2px solid #c81018; outline-offset: -2px; border-radius: 2px; }
+:root[data-theme="dark"] .pt-tab:focus-visible { outline-color: #ef2b35; }
+
+/* Sections inside a tab */
+html.pt[data-pt-view="patterns"] section[data-pt-tab] { scroll-margin-top: calc(var(--pt-top, 0px) + 60px); }
+html.pt[data-pt-view="patterns"] section[data-pt-tab]:not(#pillars) { border-top: 0; padding-top: 28px; }
+
+/* Trends: week by week folds behind a button; Five pillars list shows 3 at a time on phones */
+.pt-show {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 18px 0 0; padding: 0 18px;
+  border: 1px solid var(--x-line); border-radius: 999px; background: transparent; color: var(--x-ink);
+  font: 500 14px/1 var(--sans, Helvetica, Arial, sans-serif); cursor: pointer;
+}
+.pt-show::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); }
+.pt-show[aria-expanded="true"]::after { transform: translateY(2px) rotate(-135deg); }
+.pt-show:hover { border-color: var(--x-ink); }
+.pt-show:focus-visible { outline: 2px solid #c81018; outline-offset: 2px; }
+.pt-show--more { margin-top: 12px; }
+.pt-folded, .pt-more-hide { display: none !important; }
+
+.pt-more-link { margin: 28px 0 0; font: 400 15px/1.45 var(--sans, Helvetica, Arial, sans-serif); color: var(--x-label); }
+.pt-more-link a { color: var(--x-ink); text-decoration: underline; text-decoration-color: #c81018; text-underline-offset: 3px; }
+:root[data-theme="dark"] .pt-more-link a { text-decoration-color: #ef2b35; }
+
+/* Phone and small tablet (the app layout): sticky pill row with a soft fade at the right edge, 44px targets */
+@media (max-width: 1023px) {
+  .pt-head.section { padding-top: 18px; }
+  .pt-head .pt-top { margin-bottom: 14px; }
+  .pt-bar { --pt-bleed: 16px; border-bottom: 0; padding-top: 8px; padding-bottom: 10px; box-shadow: 0 1px 0 var(--x-line); }
+  .pt-tabs { gap: 8px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 28px; }
+  .pt-tab {
+    min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--x-line);
+    font-size: 15px; box-shadow: none; color: var(--x-ink);
+  }
+  .pt-tab[aria-selected="true"], :root[data-theme="dark"] .pt-tab[aria-selected="true"] { background: var(--x-ink); border-color: var(--x-ink); color: var(--x-bg, #fff); box-shadow: none; }
+}
+/* Story lists in Trends (Pulse day panel, Five pillars): the category line sat on the headline's underline */
+.x-pulse__hl small { margin-top: 10px; line-height: 1.35; }
+.x-pulse__list li { gap: 6px 16px; }
+
+/* Pulse calendar on phones: the grid track grew to the calendar's full width, so the newest weeks were cut off at the
+   right edge instead of scrolling (pre-existing; fixed 2026-12-06). One shrinkable column lets its own scroller work. */
+.x-pulse { grid-template-columns: minmax(0, 1fr); }
+
+/* Graph colour legend on phones (pre-existing overlap, fixed 2026-12-06): one swipeable row at the bottom of the graph
+   instead of four wrapped rows covering a third of it */
+@media (max-width: 640px) {
+  #gr-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; right: 0; left: 0; bottom: 8px; max-width: none; padding: 0 28px 0 12px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  #gr-legend::-webkit-scrollbar { display: none; }
+  #gr-legend .x-leg { flex: none; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .pt-tab { transition: none; } }
+@media print { .pt-bar, .pt-show { display: none !important; } .pt-folded, .pt-more-hide { display: revert !important; } }

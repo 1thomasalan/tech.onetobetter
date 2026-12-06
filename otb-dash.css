@@ -1216,6 +1216,6 @@ html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 22px }
   .sh .tbr-mast { padding-top: 0 }
   html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 14px }
 }
-/* 2026-12-06: Connections is a link to Explore > Graph now (was a button opening a dark overlay) */
+/* 2026-12-06: Connections is a link to Patterns > Connections now (was Explore > Graph) (was a button opening a dark overlay) */
 .tbd a.tbd-pill, .main .tbd a.tbd-pill { color: var(--ink); text-decoration: none }
 .tbd a.tbd-pill.is-dark, .main .tbd a.tbd-pill.is-dark { color: var(--card) }

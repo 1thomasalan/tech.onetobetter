@@ -206,13 +206,13 @@ html.x-app #otb-tabs { display: flex; }
 html.x-app #otb-player:not([hidden]) { display: flex; }
 html.x-app #otb-ptr { display: flex; }
 html.x-app #otb-today, html.x-app #otb-railwrap { display: block; }
-html.x-app[data-otba-tab="library"] #otb-libnav-library, html.x-app[data-otba-tab="explore"] #otb-libnav-explore { display: block; }
+html.x-app[data-otba-tab="library"] #otb-libnav-library { display: block; }
 html.x-app .x-mast, html.x-app #x-nav, html.x-app .x-top { display: none !important; }
 html.x-app .x-disclaim { margin: 8px 0 0; }
 html.x-app:not([data-otba-tab="today"]) .x-disclaim { display: none; }
 html.x-app:not([data-otba-tab="today"]) :is(#today, #stories, #releases, #ai-business, #github, #research) { display: none !important; }
-html.x-app:not([data-otba-tab="explore"]) :is(#directory, #pillars, #pulse, #map, #graph, #star-race, #arcs) { display: none !important; }
-html.x-app:not([data-otba-tab="library"]) :is(#issues, #archive, #covers, #glossary) { display: none !important; }
+html.x-app:not([data-otba-tab="patterns"]) :is(#patterns, #pt-bar, #pillars, #pulse, #map, #graph, #star-race, #arcs) { display: none !important; }
+html.x-app:not([data-otba-tab="library"]) :is(#issues, #archive, #covers, #glossary, #directory) { display: none !important; }
 html.x-app:not([data-otba-tab="saved"]) #following { display: none !important; }
 html.x-app #today > .x-bluf--top, html.x-app .main #lead, html.x-app .main #stories { display: none !important; }
 html.x-app .page { padding-top: 4px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }

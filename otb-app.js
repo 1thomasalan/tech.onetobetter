@@ -15,18 +15,19 @@
   var MQ = window.matchMedia ? matchMedia("(max-width: 1023px)") : { matches: false };
   var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var BASE = "https://tech.onetobetter.com";
-  // Mobile v2 (Alan, 2026-11-16): Today · Explore · Library · Saved. Explore = who and where (directory, pillars, map, graph,
-  // pulse, star race, story arcs); Library = past issues (issues, archive, covers, glossary).
+  // Mobile v2 (Alan, 2026-11-16): Today · Patterns · Library · Saved. Patterns (formerly Explore; renamed with tabs
+  // 2026-12-06, otb-patterns.js draws its pill row and shows one tab at a time) = pulse, pillars, story arcs, star race,
+  // graph, map; Library = past issues (issues, archive, covers, glossary) and Who and where (directory, moved from Explore).
   var GROUPS = {
     today: ["today", "stories", "releases", "ai-business", "github", "research"],
-    explore: ["directory", "pillars", "pulse", "map", "graph", "star-race", "arcs"],
-    library: ["issues", "archive", "covers", "glossary"],
+    patterns: ["patterns", "pulse", "pillars", "arcs", "star-race", "graph", "map"],
+    library: ["issues", "archive", "covers", "glossary", "directory"],
     saved: ["following"]
   };
   var SUBS = ["releases", "ai-business", "github", "research"];
   var TABS = [
     ["today", "Today", '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'],
-    ["explore", "Explore", '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],
+    ["patterns", "Patterns", '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],
     ["library", "Library", '<path d="M5 4h4v16H5zM10.5 4h4v16h-4zM16 5.2l3.6-1 3.4 15.5-3.6.9z" transform="translate(-1 0)"/>'],
     ["saved", "Saved", '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>']
   ];
@@ -105,11 +106,10 @@
     var mo = window.MutationObserver ? new MutationObserver(syncTheme) : null;
     if (mo) mo.observe(H, { attributes: true, attributeFilter: ["data-theme"] });
   }
-  // Library tab: a chip row to its parts (Explore and Library sections)
+  // Library tab: a chip row to its parts (Patterns has its own tab pills, drawn by otb-patterns.js)
   function libNav() {
     var NAVS = {
-      explore: [["directory", "Directory"], ["pillars", "Pillars"], ["map", "Map"], ["graph", "Graph"], ["pulse", "Pulse"], ["star-race", "Star race"], ["arcs", "Story arcs"]],
-      library: [["issues", "Past issues"], ["archive", "Archive"], ["covers", "Covers"], ["glossary", "Glossary"]]
+      library: [["issues", "Past issues"], ["archive", "Archive"], ["covers", "Covers"], ["glossary", "Glossary"], ["directory", "Who and where"]]
     };
     Object.keys(NAVS).forEach(function (g) {
       if ($("otb-libnav-" + g)) return;
@@ -120,8 +120,8 @@
       n.id = "otb-libnav-" + g;
       n.className = "otba-libnav otbm-libnav";
       n.setAttribute("data-otbm-group", g);
-      n.setAttribute("aria-label", g === "explore" ? "Explore" : "Library");
-      n.innerHTML = '<h2 class="otbm-tabh">' + (g === "explore" ? "Explore" : "Library") + '</h2><div class="otba-secs otba-secs--wrap">' + have.map(function (x) { return '<a class="otba-sec" href="#' + x[0] + '">' + x[1] + "</a>"; }).join("") + (g === "explore" ? '<a class="otba-sec" href="tools/">AI tools</a>' : "") + "</div>";
+      n.setAttribute("aria-label", "Library");
+      n.innerHTML = '<h2 class="otbm-tabh">Library</h2><div class="otba-secs otba-secs--wrap">' + have.map(function (x) { return '<a class="otba-sec" href="#' + x[0] + '">' + x[1] + "</a>"; }).join("") + "</div>";
       first.parentNode.insertBefore(n, first);
     });
   }
@@ -755,6 +755,7 @@
     H.classList.add("x-app");
     if (!H.getAttribute("data-otba-tab")) {
       var id = location.hash.slice(1), el = id && $(id), sec = el && (sectionOf(el) || el), g = sec && groupOf(sec.id);
+      if (/^(patterns|explore)(\/|$)/.test(id)) g = "patterns";
       tab = g || "today";
     }
     H.setAttribute("data-otba-tab", tab);

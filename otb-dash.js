@@ -442,12 +442,13 @@
     sv.innerHTML = p; pu.insertAdjacentHTML("beforeend", lab);
   }
 
-  // ---------------------------------------------------------------- Connections map = Explore > Graph (2026-12-06)
+  // ---------------------------------------------------------------- Connections map = Patterns > Connections (2026-12-06)
   // The issue's "Connections map" used to open its own always-dark overlay (openGraph below, no longer linked). It now
-  // opens the Library's Explore graph (#graph on the home page, drawn by the home page's XGraph, which follows the
-  // site theme), with the date filter set to this issue. Links work without JS: ./?graph=<date>#graph (both pages
-  // resolve ./ to the home page; /brief/ pages have <base href="../../">).
-  function graphHref(date) { return "./?graph=" + encodeURIComponent(date || "") + "#graph"; }
+  // opens the Library's graph (#graph on the home page, drawn by the home page's XGraph, which follows the site theme),
+  // with the date filter set to this issue. Since the Patterns rename (2026-12-06) that graph is the Connections tab of
+  // Patterns; links are ./?graph=<date>#patterns/connections (both pages resolve ./ to the home page; /brief/ pages
+  // have <base href="../../">). otb-patterns.js opens the tab when #graph is scrolled into view.
+  function graphHref(date) { return "./?graph=" + encodeURIComponent(date || "") + "#patterns/connections"; }
   function goGraph(date) {
     var sec = document.getElementById("graph"), box = document.getElementById("gr-box");
     if (!sec || !box) return false;
@@ -458,7 +459,9 @@
       if (user) return;
       var de = document.documentElement, sb = de.style.scrollBehavior;
       de.style.scrollBehavior = "auto"; // the page scrolls smoothly by CSS; jumps here must land at once
-      sec.scrollIntoView({ block: "start" }); // otb-app.js switches the phone app to its Explore tab first
+      sec.scrollIntoView({ block: "start" }); // otb-patterns.js opens Patterns > Connections first (phone app tab too)
+      // Patterns view (2026-12-06): the Connections tab holds only the graph, so its top is the top of the page
+      if (window.XPatterns && sec.hasAttribute("data-pt-tab")) { window.scrollTo(0, 0); de.style.scrollBehavior = sb; return; }
       var top = 0;
       ["x-nav", "otb-apphead"].forEach(function (id) {
         var e = document.getElementById(id); if (!e) return;
@@ -501,7 +504,7 @@
       if (ev.key === "Escape") { if (ask && ask.classList.contains("is-on")) closeAsk(); else if (drawer && drawer.classList.contains("is-on")) closeStory(); else if (layer && layer.classList.contains("is-on")) closeGraph(); }
       if (ev.key === "Tab") trap(ev);
     });
-    // old Connections deep links now open the Explore graph (same map as Explore > Graph, filtered to this issue)
+    // old Connections deep links now open Patterns > Connections (the same graph, filtered to this issue)
     if (/[?&]tbd=graph/.test(location.search) || location.hash === "#connections") { if (!goGraph(api.M.date)) { try { location.replace(new URL(graphHref(api.M.date), document.baseURI).href); } catch (e) { location.href = graphHref(api.M.date); } } }
     var m = /[?&]tbd=story-([a-z0-9-]+)/.exec(location.search);
     if (m) setTimeout(function () { openStory(api, m[1]); }, 300);
