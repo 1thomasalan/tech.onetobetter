@@ -3,6 +3,7 @@
 > A daily technology brief by One to Better: three stories on AI products, tools and AI at work (with why each matters to everyone, builders and business), one sourced chart, a weekend build idea, what shipped, trending GitHub repos and a five-minute win. Every item links to its source. Curated and checked with AI; check the sources on anything important.
 
 ## Latest issues
+- [Issue 55, Tuesday, December 8, 2026: Shared agent context, Mistral Vibe, simple bug hunting](https://tech.onetobetter.com/brief/2026-12-08/)
 - [Issue 54, Monday, December 7, 2026: Cheaper agents, talkative forecasts, automated research](https://tech.onetobetter.com/brief/2026-12-07/)
 - [Issue 53, Sunday, December 6, 2026: AI finds old weak spots; upgrades speed up](https://tech.onetobetter.com/brief/2026-12-06/)
 - [Issue 52, Saturday, December 5, 2026: Open Qwen4, then billions to AI plumbing](https://tech.onetobetter.com/brief/2026-12-05/)
