@@ -1219,3 +1219,12 @@ html.x-app .tbr-mast .tbr-title, .sh .tbr-mast .tbr-title { margin-top: 22px }
 /* 2026-12-06: Connections is a link to Patterns > Connections now (was Explore > Graph) (was a button opening a dark overlay) */
 .tbd a.tbd-pill, .main .tbd a.tbd-pill { color: var(--ink); text-decoration: none }
 .tbd a.tbd-pill.is-dark, .main .tbd a.tbd-pill.is-dark { color: var(--card) }
+/* map opener in print (first map issue 2026-12-11): smaller pins so the low pin stays inside the masthead */
+.tbr--print .tbr-ov--map { height: 100px }
+.tbr--print .tbr-pin { font-size: 10px; height: 46px }
+.tbr--print .tbr-pin small { font-size: 8.5px }
+.tbr--print .tbr-pin span { margin-bottom: 6px }
+.tbr--print .tbr-map__line { top: 46px }
+.tbr--print .tbr-map__ends { top: 52px; font-size: 8px }
+.tbr--print .tbr-pin.is-low { top: 41px }
+.tbr--print .tbr-pin.is-low span { margin: 12px 0 0 }
