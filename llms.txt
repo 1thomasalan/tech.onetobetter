@@ -3,6 +3,7 @@
 > A daily technology brief by One to Better: three stories on AI products, tools and AI at work (with why each matters to everyone, builders and business), one sourced chart, a weekend build idea, what shipped, trending GitHub repos and a five-minute win. Every item links to its source. Curated and checked with AI; check the sources on anything important.
 
 ## Latest issues
+- [Issue 59, Saturday, December 12, 2026: AI works alone; Kodak's film backs it up](https://tech.onetobetter.com/brief/2026-12-12/)
 - [Issue 58, Friday, December 11, 2026: AI heads into banks, factories and cells](https://tech.onetobetter.com/brief/2026-12-11/)
 - [Issue 57, Thursday, December 10, 2026: Agents get search, a workplace and limits](https://tech.onetobetter.com/brief/2026-12-10/)
 - [Issue 56, Wednesday, December 9, 2026: Nano Banana 3, Canva Cora, QuickBooks in Claude](https://tech.onetobetter.com/brief/2026-12-09/)
