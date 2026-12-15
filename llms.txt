@@ -3,6 +3,7 @@
 > A daily technology brief by One to Better: three stories on AI products, tools and AI at work (with why each matters to everyone, builders and business), one sourced chart, a weekend build idea, what shipped, trending GitHub repos and a five-minute win. Every item links to its source. Curated and checked with AI; check the sources on anything important.
 
 ## Latest issues
+- [Issue 63, Wednesday, December 16, 2026: Faster agents, bigger servers, ad-paid tools](https://tech.onetobetter.com/brief/2026-12-16/)
 - [Issue 62, Tuesday, December 15, 2026: Smarter agents everywhere, and the data under them](https://tech.onetobetter.com/brief/2026-12-15/)
 - [Issue 61, Monday, December 14, 2026: Agents, their guardrails, and the cooling beneath](https://tech.onetobetter.com/brief/2026-12-14/)
 - [Issue 60, Sunday, December 13, 2026: AI with checks pays; AI alone doesn't](https://tech.onetobetter.com/brief/2026-12-13/)
