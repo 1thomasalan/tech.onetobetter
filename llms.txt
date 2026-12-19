@@ -3,6 +3,7 @@
 > A daily technology brief by One to Better: three stories on AI products, tools and AI at work (with why each matters to everyone, builders and business), one sourced chart, a weekend build idea, what shipped, trending GitHub repos and a five-minute win. Every item links to its source. Curated and checked with AI; check the sources on anything important.
 
 ## Latest issues
+- [Issue 66, Saturday, December 19, 2026: Voices that see, faster models, open weights](https://tech.onetobetter.com/brief/2026-12-19/)
 - [Issue 65, Friday, December 18, 2026: Gated cyber AI, guarded agents, billions for context](https://tech.onetobetter.com/brief/2026-12-18/)
 - [Issue 64, Thursday, December 17, 2026: Agents multiply, and money moves to the layer above](https://tech.onetobetter.com/brief/2026-12-17/)
 - [Issue 63, Wednesday, December 16, 2026: Faster agents, bigger servers, ad-paid tools](https://tech.onetobetter.com/brief/2026-12-16/)
