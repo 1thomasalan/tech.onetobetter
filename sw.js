@@ -1,6 +1,6 @@
 /* The Tech Brief service worker (mirror only). Keeps today's issue readable offline. No push, no notifications.
    Version stamp is filled in by library/publish_github.py on every publish, so each daily refresh replaces the cache. */
-var V = "tb-202612221210-bf43d172";
+var V = "tb-202612231207-7b7dad1c";
 var OFFLINE = "/offline.html";
 var CORE = ["/", "/index.html", OFFLINE, "/manifest.webmanifest", "/hark.css", "/hark.js", "/hark-charts.css", "/hark-charts.js", "/hark-hero.css",
   "/chart.js", "/datalabels.js", "/otb-visuals.css", "/otb-visuals.js", "/otb-visuals2.js", "/otb-visuals3.js", "/otb-map.js", "/otb-sections.js",
